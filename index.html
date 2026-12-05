@@ -36,8 +36,7 @@
       <form id="form-login-perfil" onsubmit="fazerLoginPerfil(event)" class="hidden space-y-4 bg-slate-950/70 border border-slate-800 rounded-2xl p-4 mb-4">
         <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
           <div class="flex items-center gap-2.5 min-w-0">
-            <img id="login-selected-avatar" src="" class="hidden w-10 h-10 rounded-xl object-cover border border-emerald-500/40 shrink-0">
-            <div id="login-selected-icon" class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
               <i class="fa-solid fa-user-tie"></i>
             </div>
             <div class="min-w-0">
@@ -82,20 +81,9 @@
           <button id="btn-cancelar-novo-perfil" type="button" onclick="mostrarFormNovoPerfil(false)" class="text-xs text-slate-400 hover:text-white">Cancelar</button>
         </div>
 
-        <div class="flex items-center gap-3">
-          <label for="novo-perfil-foto" class="w-14 h-14 rounded-2xl bg-slate-900 border-2 border-dashed border-emerald-500/50 hover:border-emerald-400 flex items-center justify-center overflow-hidden cursor-pointer shrink-0">
-            <img id="novo-perfil-preview" src="" class="hidden w-full h-full object-cover">
-            <div id="novo-perfil-placeholder" class="text-center">
-              <i class="fa-solid fa-camera text-emerald-400 text-sm"></i>
-              <span class="block text-[8px] text-slate-400">Foto</span>
-            </div>
-          </label>
-          <input id="novo-perfil-foto" type="file" accept="image/*" onchange="processarFotoNovoPerfil(event)" class="hidden">
-
-          <div class="flex-1">
-            <label class="block text-[11px] text-slate-400 mb-1">Nome / Consultoria *</label>
-            <input id="novo-perfil-nome" type="text" required placeholder="Ex: Team Bruno Personal" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-          </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Nome / Consultoria *</label>
+          <input id="novo-perfil-nome" type="text" required placeholder="Ex: Team Bruno Personal" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
         </div>
 
         <div>
@@ -172,8 +160,8 @@
         </div>
 
         <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <span class="block text-xs font-bold text-sky-400 uppercase tracking-wider"><i class="fa-solid fa-shield-halved mr-1"></i> Backup Local (Perfis + Modelos)</span>
-          <p class="text-xs text-slate-400">Exporte um arquivo de segurança para restaurar seus perfis e modelos em outro celular ou navegador.</p>
+          <span class="block text-xs font-bold text-sky-400 uppercase tracking-wider"><i class="fa-solid fa-shield-halved mr-1"></i> Backup Local (Perfis + Modelos + Alunos)</span>
+          <p class="text-xs text-slate-400">Exporte um arquivo de segurança para restaurar seus perfis, modelos e histórico de alunos em outro celular ou navegador.</p>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="exportarBackupLocal()" class="bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5">
               <i class="fa-solid fa-download"></i> Exportar Backup
@@ -208,38 +196,32 @@
 
   <!-- ==================== 2. MODO PERSONAL (CRIADOR) ==================== -->
   <div id="builder-view" class="hidden max-w-3xl mx-auto p-4 sm:p-6">
-    <header class="glass rounded-2xl p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-3 border border-slate-700/80">
+    <header class="glass rounded-2xl p-4 sm:p-5 mb-5 flex flex-wrap items-center justify-between gap-3 border border-slate-700/80">
       <div class="flex items-center gap-3.5 min-w-0">
-        <label for="personal-foto-input" class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-800 border-2 border-dashed border-emerald-500/60 hover:border-emerald-400 flex items-center justify-center overflow-hidden cursor-pointer shrink-0 group transition" title="Toque para alterar a foto deste perfil">
-          <img id="builder-personal-avatar" src="" alt="Foto do Personal" class="hidden w-full h-full object-cover">
-          <div id="builder-personal-placeholder" class="text-center p-1">
-            <i class="fa-solid fa-camera text-emerald-400 text-lg"></i>
-            <span class="block text-[9px] text-slate-300 font-semibold leading-tight mt-0.5">Sua Foto</span>
-          </div>
-          <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
-            <i class="fa-solid fa-pen text-white text-xs"></i>
-          </div>
-        </label>
-        <input id="personal-foto-input" type="file" accept="image/*" onchange="processarFotoPerfilAtivo(event)" class="hidden">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-dumbbell text-emerald-400 text-xl"></i>
+        </div>
 
         <div class="min-w-0">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Treinador Ativo</span>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Treinador Ativo</span>
+            <span id="rascunho-status-badge" class="hidden text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full">
+              <i class="fa-solid fa-cloud-check text-emerald-400 mr-1"></i>Rascunho salvo
+            </span>
+          </div>
           <h1 id="builder-personal-titulo" class="text-lg sm:text-2xl font-extrabold text-white truncate">Personal Trainer</h1>
-          <div class="flex flex-wrap items-center gap-2 mt-1">
-            <label for="personal-foto-input" class="text-[11px] text-emerald-400 hover:underline cursor-pointer font-semibold">
-              <i class="fa-solid fa-image mr-1"></i>Alterar foto
-            </label>
-            <button id="btn-remover-foto" type="button" onclick="removerFotoPerfilAtivo()" class="hidden text-[11px] text-red-400 hover:underline">
-              • Remover
-            </button>
+          <div class="flex flex-wrap items-center gap-2 mt-0.5">
             <button type="button" onclick="abrirModalPin()" class="text-[11px] text-amber-400 hover:underline font-semibold">
-              • Alterar PIN
+              <i class="fa-solid fa-key mr-1"></i>Alterar PIN
             </button>
           </div>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+        <button type="button" onclick="novoAlunoLimpar()" class="text-xs bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-bold px-3 py-2 rounded-xl transition" title="Limpar campos e começar novo aluno">
+          <i class="fa-solid fa-user-plus"></i> <span class="ml-1">Novo Aluno</span>
+        </button>
         <button onclick="abrirModalModelos()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl border border-slate-700 transition" title="Modelos e Backup">
           <i class="fa-solid fa-folder-open text-amber-400"></i> <span class="hidden sm:inline ml-1">Modelos</span>
         </button>
@@ -252,16 +234,45 @@
       </div>
     </header>
 
+    <!-- Lista Rápida de Alunos Recentes -->
+    <div id="alunos-recentes-wrapper" class="hidden glass rounded-2xl p-4 mb-6 border border-slate-700/80">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">
+          <i class="fa-solid fa-clock-rotate-left mr-1.5"></i>Alunos Recentes (Toque para carregar)
+        </span>
+        <span id="alunos-recentes-count" class="text-[11px] text-slate-400"></span>
+      </div>
+      <div id="alunos-recentes-lista" class="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
+    </div>
+
+    <!-- Dados Gerais -->
     <div class="glass rounded-2xl p-5 mb-6 space-y-4">
-      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 border-b border-slate-700/70 pb-2">Informações Gerais</h2>
+      <div class="flex items-center justify-between border-b border-slate-700/70 pb-2">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Informações Gerais</h2>
+        <span class="text-[11px] text-slate-500">Salvamento automático ativo</span>
+      </div>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-xs text-slate-400 mb-1">Nome do Aluno *</label>
           <input id="aluno-nome" type="text" placeholder="Ex: Carlos Silva" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
         </div>
         <div>
+          <label class="block text-xs text-slate-400 mb-1">
+            WhatsApp do Aluno <span class="text-[10px] text-emerald-400">(só na sua tela)</span>
+          </label>
+          <div class="relative">
+            <i class="fa-brands fa-whatsapp absolute left-3.5 top-3 text-emerald-400 text-sm"></i>
+            <input id="aluno-telefone" type="tel" inputmode="tel" oninput="mascaraTelefoneAluno(this)" placeholder="(11) 99999-9999" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+        <div>
           <label class="block text-xs text-slate-400 mb-1">Nome do Personal / Consultoria</label>
           <input id="personal-nome" oninput="atualizarNomePerfilAtivo()" type="text" placeholder="Ex: Team Bruno Personal" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Data de Troca / Validade da Ficha</label>
+          <input id="treino-validade" type="date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Objetivo</label>
@@ -269,15 +280,8 @@
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Observação Geral</label>
-          <input id="treino-obs" type="text" placeholder="Ex: Troca em 6 semanas • Cadência controlada" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+          <input id="treino-obs" type="text" placeholder="Ex: Cadência controlada • 2s na descida" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
         </div>
-      </div>
-
-      <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
-          <input id="incluir-foto-link" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded">
-          Incluir foto do personal no link <span class="text-slate-500">(desmarque para link ainda menor)</span>
-        </label>
       </div>
     </div>
 
@@ -298,11 +302,6 @@
           <span id="link-tamanho-info" class="text-[11px] text-slate-400"></span>
         </div>
 
-        <div id="link-aviso-longo" class="hidden bg-amber-500/15 border border-amber-500/40 rounded-xl px-3 py-2 text-xs text-amber-200">
-          <i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i>
-          <strong>Link grande:</strong> se o WhatsApp cortar o link por causa da foto embutida, desmarque <em>"Incluir foto do personal no link"</em> acima e gere novamente.
-        </div>
-
         <div class="flex gap-2">
           <input id="link-gerado" type="text" readonly class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-300">
           <button onclick="copiarLink()" class="bg-slate-800 hover:bg-slate-700 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap transition">
@@ -314,7 +313,7 @@
         </div>
         <div class="grid grid-cols-2 gap-2 pt-1">
           <a id="btn-whatsapp" target="_blank" class="bg-green-600 hover:bg-green-500 text-white text-center py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2">
-            <i class="fa-brands fa-whatsapp text-lg"></i> WhatsApp
+            <i class="fa-brands fa-whatsapp text-lg"></i> <span id="btn-whatsapp-label">WhatsApp</span>
           </a>
           <button type="button" onclick="visualizarComoAluno()" class="bg-sky-600 hover:bg-sky-500 text-white text-center py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-eye"></i> Ver como Aluno
@@ -336,9 +335,8 @@
     <div class="glass rounded-2xl p-5 mb-4 relative overflow-hidden">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3.5 min-w-0">
-          <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border-2 border-emerald-500/50 flex items-center justify-center overflow-hidden shrink-0 shadow-lg">
-            <img id="student-personal-avatar" src="" alt="Personal Trainer" class="hidden w-full h-full object-cover">
-            <i id="student-personal-icon" class="fa-solid fa-user-tie text-emerald-400 text-2xl"></i>
+          <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border-2 border-emerald-500/50 flex items-center justify-center shrink-0 shadow-lg">
+            <i class="fa-solid fa-user-tie text-emerald-400 text-2xl"></i>
           </div>
           <div class="min-w-0">
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Treinador Responsável</span>
@@ -352,8 +350,9 @@
         </button>
       </div>
       <div class="mt-3.5 pt-3 border-t border-slate-800/80 flex flex-wrap gap-2 text-xs">
-        <span id="view-objetivo" class="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full font-medium"></span>
-        <span id="view-obs" class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full"></span>
+        <span id="view-objetivo" class="hidden bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full font-medium"></span>
+        <span id="view-validade" class="hidden px-2.5 py-1 rounded-full font-semibold"></span>
+        <span id="view-obs" class="hidden bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full"></span>
       </div>
     </div>
 
@@ -450,12 +449,14 @@
     const STORAGE_ACTIVE_PROFILE_KEY = "personal_active_profile_id";
     const SESSION_ACTIVE_PROFILE_KEY = "personal_session_profile_id";
     const STORAGE_TEMPLATES_KEY = "personal_templates_v1";
+    const STORAGE_STUDENTS_KEY = "personal_recent_students_v1";
 
     let perfisSalvos = JSON.parse(localStorage.getItem(STORAGE_PROFILES_KEY) || "[]");
     let modelosSalvos = JSON.parse(localStorage.getItem(STORAGE_TEMPLATES_KEY) || "[]");
+    let alunosRecentes = JSON.parse(localStorage.getItem(STORAGE_STUDENTS_KEY) || "[]");
     let perfilSelecionadoLoginId = null;
     let perfilAtivo = null;
-    let novoPerfilFotoTemp = "";
+    let ignorarRascunho = false;
 
     function salvarListaPerfis() {
       localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(perfisSalvos));
@@ -465,44 +466,8 @@
       localStorage.setItem(STORAGE_TEMPLATES_KEY, JSON.stringify(modelosSalvos));
     }
 
-    function redimensionarFotoAvatar(file, callback) {
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const size = 72;
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext('2d');
-
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-
-          let dataUrl = canvas.toDataURL('image/webp', 0.65);
-          if (!dataUrl.startsWith('data:image/webp')) {
-            dataUrl = canvas.toDataURL('image/jpeg', 0.60);
-          }
-          callback(dataUrl);
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function processarFotoNovoPerfil(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      redimensionarFotoAvatar(file, (dataUrl) => {
-        novoPerfilFotoTemp = dataUrl;
-        const prev = document.getElementById('novo-perfil-preview');
-        const ph = document.getElementById('novo-perfil-placeholder');
-        prev.src = dataUrl;
-        prev.classList.remove('hidden');
-        ph.classList.add('hidden');
-      });
+    function salvarListaAlunosRecentes() {
+      localStorage.setItem(STORAGE_STUDENTS_KEY, JSON.stringify(alunosRecentes));
     }
 
     function mostrarTelaLogin() {
@@ -547,13 +512,12 @@
             ? 'bg-emerald-500/15 border-emerald-500 text-white'
             : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-600'
         }`;
-        const avatarHtml = p.foto
-          ? `<img src="${p.foto}" class="w-10 h-10 rounded-xl object-cover shrink-0">`
-          : `<div class="w-10 h-10 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-user-tie"></i></div>`;
 
         btn.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
-            ${avatarHtml}
+            <div class="w-10 h-10 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-user-tie"></i>
+            </div>
             <div class="min-w-0">
               <div class="text-sm font-bold truncate">${p.nome}</div>
               <div class="text-[10px] ${selecionado ? 'text-emerald-400' : 'text-slate-500'}">Toque para selecionar</div>
@@ -574,16 +538,6 @@
       if (atual) {
         formLogin.classList.remove('hidden');
         document.getElementById('login-selected-nome').textContent = atual.nome;
-        const av = document.getElementById('login-selected-avatar');
-        const ic = document.getElementById('login-selected-icon');
-        if (atual.foto) {
-          av.src = atual.foto;
-          av.classList.remove('hidden');
-          ic.classList.add('hidden');
-        } else {
-          av.classList.add('hidden');
-          ic.classList.remove('hidden');
-        }
       }
     }
 
@@ -592,11 +546,8 @@
       const formLogin = document.getElementById('form-login-perfil');
       const btnAbrir = document.getElementById('btn-abrir-novo-perfil');
       if (abrir) {
-        novoPerfilFotoTemp = "";
         document.getElementById('novo-perfil-nome').value = '';
         document.getElementById('novo-perfil-pin').value = '';
-        document.getElementById('novo-perfil-preview').classList.add('hidden');
-        document.getElementById('novo-perfil-placeholder').classList.remove('hidden');
         formLogin.classList.add('hidden');
         btnAbrir.classList.add('hidden');
         formNovo.classList.remove('hidden');
@@ -617,8 +568,7 @@
       const novo = {
         id: 'prof_' + Date.now(),
         nome: nome,
-        pin: pin,
-        foto: novoPerfilFotoTemp
+        pin: pin
       };
       perfisSalvos.push(novo);
       salvarListaPerfis();
@@ -708,28 +658,6 @@
       alert("PIN alterado com sucesso!");
     }
 
-    function processarFotoPerfilAtivo(event) {
-      const file = event.target.files[0];
-      if (!file || !perfilAtivo) return;
-      redimensionarFotoAvatar(file, (dataUrl) => {
-        perfilAtivo.foto = dataUrl;
-        const idx = perfisSalvos.findIndex(p => p.id === perfilAtivo.id);
-        if (idx >= 0) perfisSalvos[idx] = perfilAtivo;
-        salvarListaPerfis();
-        atualizarPerfilAtivoUI();
-      });
-    }
-
-    function removerFotoPerfilAtivo() {
-      if (!perfilAtivo) return;
-      perfilAtivo.foto = "";
-      const idx = perfisSalvos.findIndex(p => p.id === perfilAtivo.id);
-      if (idx >= 0) perfisSalvos[idx] = perfilAtivo;
-      salvarListaPerfis();
-      document.getElementById('personal-foto-input').value = '';
-      atualizarPerfilAtivoUI();
-    }
-
     function atualizarNomePerfilAtivo() {
       if (!perfilAtivo) return;
       const nome = document.getElementById('personal-nome').value.trim();
@@ -740,27 +668,275 @@
         salvarListaPerfis();
       }
       document.getElementById('builder-personal-titulo').textContent = perfilAtivo.nome || 'Personal Trainer';
+      salvarRascunhoAutomatico();
     }
 
     function atualizarPerfilAtivoUI() {
       if (!perfilAtivo) return;
       document.getElementById('personal-nome').value = perfilAtivo.nome || '';
       document.getElementById('builder-personal-titulo').textContent = perfilAtivo.nome || 'Personal Trainer';
+    }
 
-      const avatarImg = document.getElementById('builder-personal-avatar');
-      const placeholder = document.getElementById('builder-personal-placeholder');
-      const btnRemover = document.getElementById('btn-remover-foto');
-
-      if (perfilAtivo.foto) {
-        avatarImg.src = perfilAtivo.foto;
-        avatarImg.classList.remove('hidden');
-        placeholder.classList.add('hidden');
-        btnRemover.classList.remove('hidden');
+    // ==================== TELEFONE & DATA DE VALIDADE ====================
+    function mascaraTelefoneAluno(input) {
+      let digits = (input.value || '').replace(/\D/g, '').slice(0, 11);
+      if (digits.length > 6) {
+        input.value = `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+      } else if (digits.length > 2) {
+        input.value = `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+      } else if (digits.length > 0) {
+        input.value = `(${digits}`;
       } else {
-        avatarImg.classList.add('hidden');
-        placeholder.classList.remove('hidden');
-        btnRemover.classList.add('hidden');
+        input.value = '';
       }
+      salvarRascunhoAutomatico();
+    }
+
+    function normalizarTelefoneWhatsApp(telefone) {
+      const digits = (telefone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('55') && (digits.length === 12 || digits.length === 13)) {
+        return digits;
+      }
+      if (digits.length === 10 || digits.length === 11) {
+        return '55' + digits;
+      }
+      return digits;
+    }
+
+    function formatarDataBR(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
+      const [ano, mes, dia] = isoDate.split('-');
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    function calcularStatusValidade(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null;
+      const [ano, mes, dia] = isoDate.split('-').map(Number);
+      const alvo = new Date(ano, mes - 1, dia);
+      const hoje = new Date();
+      hoje.setHours(0, 0, 0, 0);
+      const diffDias = Math.round((alvo - hoje) / (1000 * 60 * 60 * 24));
+      return {
+        dataBR: `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${ano}`,
+        diffDias
+      };
+    }
+
+    // ==================== RASCUNHO AUTOMÁTICO & NOVO ALUNO ====================
+    function getDraftStorageKey() {
+      const pid = perfilAtivo ? perfilAtivo.id : 'default';
+      return `personal_draft_v1_${pid}`;
+    }
+
+    function coletarEstadoCompletoEditor(permitirDivisaoVazia = false) {
+      const divisoes = [];
+      document.querySelectorAll('.division-block').forEach(block => {
+        const titulo = block.querySelector('.division-title').value.trim() || 'Treino';
+        const obsDiv = block.querySelector('.division-obs').value.trim();
+        const dias = [];
+        block.querySelectorAll('.day-chip.bg-emerald-500').forEach(chip => {
+          dias.push(chip.dataset.dia);
+        });
+
+        const exercicios = [];
+        block.querySelectorAll('.exercise-item').forEach(item => {
+          const nome = item.querySelector('.ex-nome').value.trim();
+          const series = item.querySelector('.ex-series').value.trim();
+          const reps = item.querySelector('.ex-reps').value.trim();
+          const descanso = item.querySelector('.ex-descanso').value.trim();
+          const obs = item.querySelector('.ex-obs').value.trim();
+          if (permitirDivisaoVazia || nome) {
+            exercicios.push({
+              i: item.dataset.exId || '',
+              n: nome,
+              s: series,
+              r: reps,
+              d: descanso,
+              o: obs
+            });
+          }
+        });
+
+        if (permitirDivisaoVazia || exercicios.length > 0) {
+          divisoes.push({ t: titulo, dias: dias, od: obsDiv, e: exercicios });
+        }
+      });
+
+      return {
+        aluno: document.getElementById('aluno-nome').value,
+        telefone: document.getElementById('aluno-telefone').value,
+        validade: document.getElementById('treino-validade').value,
+        objetivo: document.getElementById('treino-objetivo').value,
+        obsGeral: document.getElementById('treino-obs').value,
+        divisoes: divisoes
+      };
+    }
+
+    function salvarRascunhoAutomatico() {
+      if (ignorarRascunho || !perfilAtivo) return;
+      try {
+        const estado = coletarEstadoCompletoEditor(true);
+        localStorage.setItem(getDraftStorageKey(), JSON.stringify(estado));
+        const badge = document.getElementById('rascunho-status-badge');
+        if (badge) badge.classList.remove('hidden');
+      } catch (e) {}
+    }
+
+    function aplicarEstadoNoEditor(estado) {
+      ignorarRascunho = true;
+      document.getElementById('aluno-nome').value = estado.aluno || '';
+      document.getElementById('aluno-telefone').value = estado.telefone || '';
+      document.getElementById('treino-validade').value = estado.validade || '';
+      document.getElementById('treino-objetivo').value = estado.objetivo || '';
+      document.getElementById('treino-obs').value = estado.obsGeral || '';
+
+      document.getElementById('divisoes-container').innerHTML = '';
+      const divs = Array.isArray(estado.divisoes) ? estado.divisoes : [];
+      if (divs.length === 0) {
+        adicionarDivisao('Treino A - Peito, Ombro e Tríceps', ['Seg', 'Qui'], '');
+      } else {
+        divs.forEach(d => {
+          adicionarDivisao(d.t || 'Treino', d.dias || [], d.od || '');
+          const lists = document.querySelectorAll('.exercises-list');
+          const targetList = lists[lists.length - 1];
+          (d.e || []).forEach(ex => {
+            adicionarExercicio(targetList, {
+              id: ex.i || '',
+              nome: ex.n || '',
+              series: ex.s || '',
+              reps: ex.r || '',
+              descanso: ex.d || '',
+              obs: ex.o || ''
+            });
+          });
+        });
+      }
+      document.getElementById('resultado-link').classList.add('hidden');
+      document.getElementById('link-gerado').value = '';
+      ignorarRascunho = false;
+    }
+
+    function novoAlunoLimpar() {
+      const temConteudo = document.getElementById('aluno-nome').value.trim() ||
+        document.querySelectorAll('.exercise-item').length > 0;
+      if (temConteudo && !confirm("Limpar a ficha atual para começar um novo aluno?")) {
+        return;
+      }
+      ignorarRascunho = true;
+      localStorage.removeItem(getDraftStorageKey());
+      document.getElementById('aluno-nome').value = '';
+      document.getElementById('aluno-telefone').value = '';
+      document.getElementById('treino-validade').value = '';
+      document.getElementById('treino-objetivo').value = '';
+      document.getElementById('treino-obs').value = '';
+      document.getElementById('divisoes-container').innerHTML = '';
+      document.getElementById('resultado-link').classList.add('hidden');
+      document.getElementById('link-gerado').value = '';
+      const badge = document.getElementById('rascunho-status-badge');
+      if (badge) badge.classList.add('hidden');
+      adicionarDivisao('Treino A - Peito, Ombro e Tríceps', ['Seg', 'Qui'], '');
+      ignorarRascunho = false;
+      document.getElementById('aluno-nome').focus();
+    }
+
+    // ==================== LISTA RÁPIDA DE ALUNOS RECENTES ====================
+    function registrarAlunoRecente(estadoAtual) {
+      if (!perfilAtivo || !estadoAtual.aluno.trim()) return;
+      const nomeLimpo = estadoAtual.aluno.trim();
+      const telLimpo = (estadoAtual.telefone || '').trim();
+      const idxExistente = alunosRecentes.findIndex(item =>
+        item.profileId === perfilAtivo.id &&
+        item.aluno.trim().toLowerCase() === nomeLimpo.toLowerCase()
+      );
+
+      const registro = {
+        id: idxExistente >= 0 ? alunosRecentes[idxExistente].id : ('stu_' + Date.now()),
+        profileId: perfilAtivo.id,
+        aluno: nomeLimpo,
+        telefone: telLimpo,
+        validade: estadoAtual.validade || '',
+        objetivo: estadoAtual.objetivo || '',
+        obsGeral: estadoAtual.obsGeral || '',
+        divisoes: estadoAtual.divisoes || [],
+        atualizadoEm: new Date().toISOString()
+      };
+
+      if (idxExistente >= 0) {
+        alunosRecentes.splice(idxExistente, 1);
+      }
+      alunosRecentes.unshift(registro);
+
+      const doPerfil = alunosRecentes.filter(a => a.profileId === perfilAtivo.id).slice(0, 25);
+      const deOutros = alunosRecentes.filter(a => a.profileId !== perfilAtivo.id);
+      alunosRecentes = [...doPerfil, ...deOutros];
+
+      salvarListaAlunosRecentes();
+      renderizarAlunosRecentes();
+    }
+
+    function renderizarAlunosRecentes() {
+      const wrapper = document.getElementById('alunos-recentes-wrapper');
+      const lista = document.getElementById('alunos-recentes-lista');
+      const countEl = document.getElementById('alunos-recentes-count');
+      if (!wrapper || !lista || !perfilAtivo) return;
+
+      const doPerfil = alunosRecentes.filter(a => a.profileId === perfilAtivo.id);
+      if (doPerfil.length === 0) {
+        wrapper.classList.add('hidden');
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      countEl.textContent = `${doPerfil.length} aluno(s)`;
+      lista.innerHTML = '';
+
+      doPerfil.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900/90 border border-slate-700/90 hover:border-sky-500/60 rounded-xl p-2.5 min-w-[205px] max-w-[235px] shrink-0 flex flex-col justify-between gap-2 transition';
+
+        const valStatus = calcularStatusValidade(item.validade);
+        let valHtml = '';
+        if (valStatus) {
+          const cor = valStatus.diffDias < 0
+            ? 'text-red-400'
+            : valStatus.diffDias <= 7
+              ? 'text-amber-400'
+              : 'text-slate-400';
+          valHtml = `<span class="block text-[10px] ${cor}"><i class="fa-regular fa-calendar mr-1"></i>Troca: ${valStatus.dataBR}</span>`;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-1.5">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">${item.aluno}</div>
+              ${item.telefone ? `<div class="text-[10px] text-emerald-400 truncate"><i class="fa-brands fa-whatsapp mr-1"></i>${item.telefone}</div>` : ''}
+              ${valHtml}
+            </div>
+            <button type="button" onclick="removerAlunoRecente('${item.id}')" class="text-slate-600 hover:text-red-400 text-[11px] px-1" title="Remover do histórico">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <button type="button" onclick="carregarAlunoRecente('${item.id}')" class="w-full bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-bold text-[11px] py-1.5 rounded-lg transition">
+            Abrir Ficha
+          </button>
+        `;
+        lista.appendChild(card);
+      });
+    }
+
+    function carregarAlunoRecente(studentId) {
+      const item = alunosRecentes.find(a => a.id === studentId);
+      if (!item) return;
+      aplicarEstadoNoEditor(item);
+      salvarRascunhoAutomatico();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function removerAlunoRecente(studentId) {
+      alunosRecentes = alunosRecentes.filter(a => a.id !== studentId);
+      salvarListaAlunosRecentes();
+      renderizarAlunosRecentes();
     }
 
     // ==================== MODELOS DE TREINO & BACKUP LOCAL ====================
@@ -854,6 +1030,7 @@
     function aplicarModelo(modId) {
       const mod = modelosSalvos.find(m => m.id === modId);
       if (!mod) return;
+      ignorarRascunho = true;
       document.getElementById('treino-objetivo').value = mod.objetivo || '';
       document.getElementById('treino-obs').value = mod.obsGeral || '';
       document.getElementById('divisoes-container').innerHTML = '';
@@ -873,6 +1050,8 @@
           });
         });
       });
+      ignorarRascunho = false;
+      salvarRascunhoAutomatico();
       fecharModalModelos();
     }
 
@@ -884,10 +1063,11 @@
 
     function exportarBackupLocal() {
       const dados = {
-        versao: 1,
+        versao: 3,
         dataExportacao: new Date().toISOString(),
-        perfis: perfisSalvos,
-        modelos: modelosSalvos
+        perfis: perfisSalvos.map(p => ({ id: p.id, nome: p.nome, pin: p.pin })),
+        modelos: modelosSalvos,
+        alunos: alunosRecentes
       };
       const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -907,7 +1087,9 @@
           const dados = JSON.parse(e.target.result);
           if (Array.isArray(dados.perfis)) {
             dados.perfis.forEach(p => {
-              if (!perfisSalvos.some(ex => ex.id === p.id)) perfisSalvos.push(p);
+              if (!perfisSalvos.some(ex => ex.id === p.id)) {
+                perfisSalvos.push({ id: p.id, nome: p.nome, pin: p.pin });
+              }
             });
             salvarListaPerfis();
           }
@@ -916,6 +1098,13 @@
               if (!modelosSalvos.some(ex => ex.id === m.id)) modelosSalvos.push(m);
             });
             salvarListaModelos();
+          }
+          if (Array.isArray(dados.alunos)) {
+            dados.alunos.forEach(a => {
+              if (!alunosRecentes.some(ex => ex.id === a.id)) alunosRecentes.push(a);
+            });
+            salvarListaAlunosRecentes();
+            renderizarAlunosRecentes();
           }
           renderizarListaModelos();
           alert("Backup importado com sucesso!");
@@ -1201,12 +1390,6 @@
     }
 
     async function encodePayloadUltraCurto(p) {
-      let fotoCompacta = "";
-      if (p.pf && p.pf.startsWith("data:image/")) {
-        const m = p.pf.match(/^data:image\/([a-z]+);base64,(.+)$/);
-        if (m) fotoCompacta = `${m[1] === 'webp' ? 'w' : 'j'}:${m[2]}`;
-      }
-
       const divsStr = p.div.map(d => {
         const diasBitmask = DIAS_SEMANA.map(dia => (d.dias || []).includes(dia) ? "1" : "0").join("");
         const exsStr = d.e.map(ex => {
@@ -1217,7 +1400,8 @@
         return [d.t, diasBitmask, exsStr, d.od || ""].join("\x03");
       }).join("\x02");
 
-      const bruto = [p.a, p.p || "", fotoCompacta, p.obj || "", p.obs || "", divsStr].join("\x01");
+      // Payload compacto sem foto e sem telefone do aluno
+      const bruto = [p.a, p.p || "", p.obj || "", p.obs || "", divsStr, p.val || ""].join("\x01");
       return await comprimirTextoParaToken(bruto);
     }
 
@@ -1226,21 +1410,16 @@
       if (!raw) return null;
 
       const partes = raw.split("\x01");
-      if (!partes || partes.length < 6) return null;
+      if (!partes || partes.length < 5) return null;
 
-      let fotoFinal = "";
-      if (partes[2]) {
-        const idxColon = partes[2].indexOf(":");
-        if (idxColon > 0) {
-          const tipo = partes[2].slice(0, idxColon);
-          const b64 = partes[2].slice(idxColon + 1);
-          if (b64) {
-            fotoFinal = `data:image/${tipo === 'w' ? 'webp' : 'jpeg'};base64,${b64}`;
-          }
-        }
-      }
+      // Compatibilidade com links anteriores (7 partes com foto no índice 2) e novos (6 partes sem foto)
+      const formatoComFoto = partes.length >= 7;
+      const obj = formatoComFoto ? (partes[3] || "") : (partes[2] || "");
+      const obs = formatoComFoto ? (partes[4] || "") : (partes[3] || "");
+      const divsRaw = formatoComFoto ? (partes[5] || "") : (partes[4] || "");
+      const val = formatoComFoto ? (partes[6] || "") : (partes[5] || "");
 
-      const divs = (partes[5] || "").split("\x02").filter(Boolean).map(dStr => {
+      const divs = divsRaw.split("\x02").filter(Boolean).map(dStr => {
         const [titulo, mask, exsRaw, obsDiv] = dStr.split("\x03");
         const dias = [];
         if (mask) {
@@ -1249,7 +1428,7 @@
           }
         }
         const exercicios = (exsRaw || "").split("\x04").filter(Boolean).map(eStr => {
-          const [id, nomeCustom, series, reps, desc, obs] = eStr.split("\x05");
+          const [id, nomeCustom, series, reps, desc, exObs] = eStr.split("\x05");
           const dbItem = id ? EXERCICIOS_DB.find(x => x.id === id) : null;
           return {
             i: id || "",
@@ -1257,7 +1436,7 @@
             s: series || "",
             r: reps || "",
             d: desc || "",
-            o: obs || ""
+            o: exObs || ""
           };
         });
         return { t: titulo || "Treino", dias: dias, od: obsDiv || "", e: exercicios };
@@ -1266,10 +1445,10 @@
       return {
         a: partes[0] || "Aluno",
         p: partes[1] || "",
-        pf: fotoFinal,
-        obj: partes[3] || "",
-        obs: partes[4] || "",
-        div: divs
+        obj: obj,
+        obs: obs,
+        div: divs,
+        val: val
       };
     }
 
@@ -1329,11 +1508,36 @@
     function iniciarModoPersonal() {
       document.getElementById('builder-view').classList.remove('hidden');
       atualizarPerfilAtivoUI();
+      renderizarAlunosRecentes();
 
-      if (document.getElementById('divisoes-container').children.length === 0) {
+      let restaurouRascunho = false;
+      try {
+        const rawDraft = localStorage.getItem(getDraftStorageKey());
+        if (rawDraft) {
+          const parsedDraft = JSON.parse(rawDraft);
+          if (parsedDraft && typeof parsedDraft === 'object') {
+            aplicarEstadoNoEditor(parsedDraft);
+            restaurouRascunho = true;
+            const badge = document.getElementById('rascunho-status-badge');
+            if (badge) badge.classList.remove('hidden');
+          }
+        }
+      } catch (e) {}
+
+      if (!restaurouRascunho && document.getElementById('divisoes-container').children.length === 0) {
+        ignorarRascunho = true;
         adicionarDivisao('Treino A - Peito, Ombro e Tríceps', ['Seg', 'Qui'], '');
+        ignorarRascunho = false;
       }
     }
+
+    document.getElementById('builder-view').addEventListener('input', (e) => {
+      if (e.target && e.target.id === 'link-gerado') return;
+      salvarRascunhoAutomatico();
+    });
+    document.getElementById('builder-view').addEventListener('change', () => {
+      salvarRascunhoAutomatico();
+    });
 
     function adicionarDivisao(tituloPadrao = '', diasMarcados = [], obsDivisao = '') {
       const container = document.getElementById('divisoes-container');
@@ -1356,7 +1560,7 @@
           <button type="button" onclick="duplicarDivisao(this.closest('.division-block'))" class="text-slate-400 hover:text-sky-400 text-xs bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700 whitespace-nowrap" title="Duplicar esta divisão">
             <i class="fa-regular fa-clone mr-1"></i>Duplicar
           </button>
-          <button type="button" onclick="this.closest('.division-block').remove()" class="text-slate-500 hover:text-red-400 text-sm px-2" title="Remover divisão">
+          <button type="button" onclick="this.closest('.division-block').remove(); salvarRascunhoAutomatico();" class="text-slate-500 hover:text-red-400 text-sm px-2" title="Remover divisão">
             <i class="fa-solid fa-trash"></i>
           </button>
         </div>
@@ -1384,6 +1588,7 @@
         </div>
       `;
       container.appendChild(div);
+      salvarRascunhoAutomatico();
     }
 
     function duplicarDivisao(block) {
@@ -1406,6 +1611,7 @@
           obs: item.querySelector('.ex-obs').value.trim()
         });
       });
+      salvarRascunhoAutomatico();
     }
 
     function toggleDiaSemana(btn) {
@@ -1417,6 +1623,7 @@
         btn.classList.remove('bg-slate-900/90', 'text-slate-400', 'border-slate-700');
         btn.classList.add('bg-emerald-500', 'text-slate-950', 'border-emerald-400');
       }
+      salvarRascunhoAutomatico();
     }
 
     function moverExercicio(btn, direcao) {
@@ -1427,6 +1634,7 @@
       } else if (direcao === 1 && item.nextElementSibling) {
         list.insertBefore(item.nextElementSibling, item);
       }
+      salvarRascunhoAutomatico();
     }
 
     function adicionarExercicio(listEl, dados = {}) {
@@ -1446,7 +1654,7 @@
           </div>
           <input type="text" value="${dados.nome || ''}" placeholder="Nome do exercício" class="ex-nome w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
           ${badgeAnim}
-          <button type="button" onclick="this.closest('.exercise-item').remove()" class="text-slate-500 hover:text-red-400 px-2">
+          <button type="button" onclick="this.closest('.exercise-item').remove(); salvarRascunhoAutomatico();" class="text-slate-500 hover:text-red-400 px-2">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -1458,14 +1666,19 @@
         <input type="text" value="${dados.obs || ''}" placeholder="Obs / Técnica (opcional)" class="ex-obs w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-emerald-500">
       `;
       listEl.appendChild(row);
+      salvarRascunhoAutomatico();
     }
 
     function carregarExemplo() {
+      ignorarRascunho = true;
       document.getElementById('aluno-nome').value = 'Lucas Andrade';
+      document.getElementById('aluno-telefone').value = '(11) 98765-4321';
       if (!document.getElementById('personal-nome').value.trim()) {
         document.getElementById('personal-nome').value = 'Team Bruno Personal';
         atualizarNomePerfilAtivo();
       }
+      const em45Dias = new Date(Date.now() + 45 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      document.getElementById('treino-validade').value = em45Dias;
       document.getElementById('treino-objetivo').value = 'Hipertrofia Muscular';
       document.getElementById('treino-obs').value = 'Cadência controlada • 2s na descida';
       document.getElementById('divisoes-container').innerHTML = '';
@@ -1488,6 +1701,8 @@
       adicionarExercicio(listC, { id: 'l1', nome: 'Agachamento Livre com Barra', series: '4x', reps: '8 a 10', descanso: '90s', obs: '' });
       adicionarExercicio(listC, { id: 'l2', nome: 'Leg Press 45°', series: '4x', reps: '12', descanso: '75s', obs: '' });
       adicionarExercicio(listC, { id: 'l3', nome: 'Cadeira Extensora', series: '3x', reps: '15', descanso: '60s', obs: '' });
+      ignorarRascunho = false;
+      salvarRascunhoAutomatico();
     }
 
     function montarPayloadAtual() {
@@ -1503,27 +1718,42 @@
         return null;
       }
 
-      const incluirFoto = document.getElementById('incluir-foto-link').checked;
-      const fotoPerfil = perfilAtivo ? perfilAtivo.foto : '';
+      const validade = document.getElementById('treino-validade').value.trim();
 
       return {
         a: aluno,
         p: document.getElementById('personal-nome').value.trim(),
-        pf: (incluirFoto && fotoPerfil) ? fotoPerfil : '',
         obj: document.getElementById('treino-objetivo').value.trim(),
         obs: document.getElementById('treino-obs').value.trim(),
-        div: divisoes
+        div: divisoes,
+        val: validade
       };
     }
 
     function atualizarWhatsappHref(alunoNome, url) {
-      const msgWhats = encodeURIComponent(`Fala ${alunoNome}! 💪 Aqui está o link do seu treino atualizado:\n\n${url}`);
-      document.getElementById('btn-whatsapp').href = `https://wa.me/?text=${msgWhats}`;
+      const validadeIso = document.getElementById('treino-validade').value.trim();
+      const validadeTexto = validadeIso ? `\n📅 Troca prevista: ${formatarDataBR(validadeIso)}` : '';
+      const msgWhats = encodeURIComponent(`Fala ${alunoNome}! 💪 Aqui está o link do seu treino atualizado:${validadeTexto}\n\n${url}`);
+
+      const telFormatado = document.getElementById('aluno-telefone').value.trim();
+      const telWhats = normalizarTelefoneWhatsApp(telFormatado);
+      const btnWhats = document.getElementById('btn-whatsapp');
+      const labelWhats = document.getElementById('btn-whatsapp-label');
+
+      if (telWhats) {
+        btnWhats.href = `https://wa.me/${telWhats}?text=${msgWhats}`;
+        labelWhats.textContent = `Enviar p/ ${alunoNome.split(' ')[0]}`;
+      } else {
+        btnWhats.href = `https://wa.me/?text=${msgWhats}`;
+        labelWhats.textContent = 'WhatsApp';
+      }
     }
 
     async function gerarLink() {
       const payload = montarPayloadAtual();
       if (!payload) return null;
+
+      registrarAlunoRecente(coletarEstadoCompletoEditor(false));
 
       const encoded = await encodePayloadUltraCurto(payload);
       treinoToken = encoded;
@@ -1535,18 +1765,11 @@
 
       const inputEl = document.getElementById('link-gerado');
       const infoEl = document.getElementById('link-tamanho-info');
-      const avisoLongoEl = document.getElementById('link-aviso-longo');
 
       inputEl.value = finalUrl;
       infoEl.textContent = `${finalUrl.length} caracteres`;
       document.getElementById('resultado-link').classList.remove('hidden');
       atualizarWhatsappHref(payload.a, finalUrl);
-
-      if (finalUrl.length > 1800) {
-        avisoLongoEl.classList.remove('hidden');
-      } else {
-        avisoLongoEl.classList.add('hidden');
-      }
 
       return finalUrl;
     }
@@ -1570,10 +1793,9 @@
         if (data.shorturl) {
           inputEl.value = data.shorturl;
           document.getElementById('link-tamanho-info').textContent = `${data.shorturl.length} caracteres (Mini URL)`;
-          document.getElementById('link-aviso-longo').classList.add('hidden');
           atualizarWhatsappHref(treinoAtualData.a, data.shorturl);
         } else {
-          alert('Não foi possível encurtar agora (tente desmarcar a foto no link).');
+          alert('Não foi possível encurtar agora.');
         }
       } catch (e) {
         alert('Falha de conexão ao encurtar. Você já pode usar o link gerado acima!');
@@ -1833,24 +2055,30 @@
       document.getElementById('view-aluno').textContent = data.a || 'Aluno';
       document.getElementById('view-personal').textContent = data.p || 'Treino Personalizado';
 
-      const fotoUrl = data.pf || (perfilAtivo ? perfilAtivo.foto : '') || '';
-      const avatarEl = document.getElementById('student-personal-avatar');
-      const iconEl = document.getElementById('student-personal-icon');
-      if (fotoUrl) {
-        avatarEl.src = fotoUrl;
-        avatarEl.classList.remove('hidden');
-        iconEl.classList.add('hidden');
-      } else {
-        avatarEl.classList.add('hidden');
-        iconEl.classList.remove('hidden');
-      }
-
       const objEl = document.getElementById('view-objetivo');
       if (data.obj) {
         objEl.classList.remove('hidden');
         objEl.textContent = `🎯 ${data.obj}`;
       } else {
         objEl.classList.add('hidden');
+      }
+
+      const valEl = document.getElementById('view-validade');
+      const valStatus = calcularStatusValidade(data.val);
+      if (valStatus) {
+        valEl.classList.remove('hidden');
+        if (valStatus.diffDias < 0) {
+          valEl.className = "bg-red-500/20 text-red-300 border border-red-500/40 px-2.5 py-1 rounded-full font-bold";
+          valEl.textContent = `⚠️ Troca pendente (${valStatus.dataBR})`;
+        } else if (valStatus.diffDias <= 7) {
+          valEl.className = "bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-full font-bold";
+          valEl.textContent = `⏳ Troca em ${valStatus.diffDias === 0 ? 'hoje' : valStatus.diffDias + 'd'} (${valStatus.dataBR})`;
+        } else {
+          valEl.className = "bg-sky-500/15 text-sky-300 border border-sky-500/30 px-2.5 py-1 rounded-full font-semibold";
+          valEl.textContent = `📅 Troca: ${valStatus.dataBR}`;
+        }
+      } else {
+        valEl.classList.add('hidden');
       }
 
       const obsEl = document.getElementById('view-obs');
