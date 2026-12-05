@@ -360,7 +360,7 @@
           </div>
         </div>
 
-        <button onclick="resetarCheckboxes()" title="Zerar treino de hoje" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl border border-slate-700 shrink-0">
+        <button onclick="resetarCheckboxes()" title="Zerar treino de hoje e consolidar cargas" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl border border-slate-700 shrink-0">
           <i class="fa-solid fa-rotate-right mr-1"></i> Zerar
         </button>
       </div>
@@ -1697,7 +1697,6 @@
         avisoLongoEl.classList.add('hidden');
       }
 
-      // Passo 6: Tenta encurtar automaticamente ao gerar (quando online em http/https)
       if (finalUrl.startsWith('http')) {
         const origHtml = btnGerar.innerHTML;
         btnGerar.disabled = true;
@@ -1785,13 +1784,45 @@
       alert('Link copiado! Agora é só colar e enviar para o aluno.');
     }
 
-    // ==================== LÓGICA DO ALUNO (INCLUINDO CRONÔMETRO DE TREINO, CHECK-IN, CARGA E PROGRESSO) ====================
+    // ==================== LÓGICA DO ALUNO (CRONÔMETRO, CHECK-IN, CARGA ATUAL/ANTERIOR E PROGRESSO) ====================
     function getFichaStorageId() {
       const base = (treinoAtualData ? `${treinoAtualData.a}_${treinoAtualData.p}` : 'local').replace(/\s+/g, '_');
       return `${base}_${(treinoToken || 'local').slice(0, 16)}`;
     }
 
-    // Passo 11: Cronômetro de Duração do Treino
+    function getLoadStorageKeys(divIdx) {
+      const keyPrefix = (treinoToken || 'local').slice(0, 20);
+      return {
+        atualKey: `load_${keyPrefix}_${divIdx}`,
+        anteriorKey: `prev_load_${keyPrefix}_${divIdx}`
+      };
+    }
+
+    function getExercicioLoadKey(exNome, exIdx) {
+      return `${(exNome || 'ex').trim().toLowerCase()}_${exIdx}`;
+    }
+
+    // Promove as cargas atuais da divisão para "anterior" ao iniciar um novo treino
+    function promoverCargasParaAnterior(divIdx) {
+      const divObj = treinoAtualData?.div?.[divIdx];
+      if (!divObj) return;
+      const { atualKey, anteriorKey } = getLoadStorageKeys(divIdx);
+      const atuais = JSON.parse(localStorage.getItem(atualKey) || '{}');
+      const anteriores = JSON.parse(localStorage.getItem(anteriorKey) || '{}');
+
+      divObj.e.forEach((ex, exIdx) => {
+        const k = getExercicioLoadKey(ex.n, exIdx);
+        const valAtual = (atuais[k] ?? atuais[exIdx] ?? '').toString().trim();
+        if (valAtual !== '') {
+          anteriores[k] = valAtual;
+        }
+      });
+
+      localStorage.setItem(anteriorKey, JSON.stringify(anteriores));
+      localStorage.setItem(atualKey, JSON.stringify({}));
+    }
+
+    // Cronômetro de Duração do Treino
     let workoutSeconds = 0;
     let workoutRunning = false;
     let workoutInterval = null;
@@ -1831,7 +1862,7 @@
       btn.className = "bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition";
     }
 
-    // Passo 12: Check-in Simples de Frequência Semanal
+    // Check-in Simples de Frequência Semanal
     function getWeekKey() {
       const now = new Date();
       const day = now.getDay();
@@ -1931,6 +1962,16 @@
       const idxHoje = data.div.findIndex(d => Array.isArray(d.dias) && d.dias.includes(hojeStr));
       abaAtiva = idxHoje >= 0 ? idxHoje : 0;
 
+      // Se a divisão já estava 100% concluída em outro dia, promove cargas ao abrir em um novo dia
+      const keyPrefix = (treinoToken || 'local').slice(0, 20);
+      const checkSalvos = JSON.parse(localStorage.getItem(`check_${keyPrefix}_${abaAtiva}`) || '{}');
+      const totalExAba = data.div[abaAtiva]?.e?.length || 0;
+      const concluidosAba = Object.values(checkSalvos).filter(Boolean).length;
+      if (totalExAba > 0 && concluidosAba === totalExAba) {
+        promoverCargasParaAnterior(abaAtiva);
+        localStorage.removeItem(`check_${keyPrefix}_${abaAtiva}`);
+      }
+
       renderizarAbas(hojeStr);
       renderizarExercicios(abaAtiva);
     }
@@ -1983,12 +2024,26 @@
       }
     }
 
-    function salvarCargaExercicio(divIdx, exIdx, valor) {
-      const keyPrefix = (treinoToken || 'local').slice(0, 20);
-      const loadKey = `load_${keyPrefix}_${divIdx}`;
-      const cargas = JSON.parse(localStorage.getItem(loadKey) || '{}');
-      cargas[exIdx] = valor;
-      localStorage.setItem(loadKey, JSON.stringify(cargas));
+    function salvarCargaExercicio(divIdx, exIdx, exNome, valor) {
+      const { atualKey, anteriorKey } = getLoadStorageKeys(divIdx);
+      const cargasAtuais = JSON.parse(localStorage.getItem(atualKey) || '{}');
+      const cargasAnteriores = JSON.parse(localStorage.getItem(anteriorKey) || '{}');
+      const k = getExercicioLoadKey(exNome, exIdx);
+      const limpo = valor.trim();
+
+      cargasAtuais[k] = valor;
+      localStorage.setItem(atualKey, JSON.stringify(cargasAtuais));
+
+      // Se ainda não havia carga anterior registrada para este exercício, já define como anterior ao digitar
+      if (limpo !== '' && !cargasAnteriores[k]) {
+        cargasAnteriores[k] = limpo;
+        localStorage.setItem(anteriorKey, JSON.stringify(cargasAnteriores));
+        const badgeEl = document.getElementById(`prev-load-${divIdx}_${exIdx}`);
+        if (badgeEl) {
+          badgeEl.textContent = `Anterior: ${limpo} kg`;
+          badgeEl.classList.remove('hidden');
+        }
+      }
     }
 
     function renderizarExercicios(divIdx) {
@@ -2007,16 +2062,19 @@
       const lista = divObj.e;
       const keyPrefix = (treinoToken || 'local').slice(0, 20);
       const storageKey = `check_${keyPrefix}_${divIdx}`;
-      const loadKey = `load_${keyPrefix}_${divIdx}`;
+      const { atualKey, anteriorKey } = getLoadStorageKeys(divIdx);
       const salvos = JSON.parse(localStorage.getItem(storageKey) || '{}');
-      const cargasSalvas = JSON.parse(localStorage.getItem(loadKey) || '{}');
+      const cargasAtuais = JSON.parse(localStorage.getItem(atualKey) || '{}');
+      const cargasAnteriores = JSON.parse(localStorage.getItem(anteriorKey) || '{}');
 
       let concluidosCount = 0;
 
       lista.forEach((ex, exIdx) => {
         const feito = !!salvos[exIdx];
         if (feito) concluidosCount++;
-        const cargaAtual = cargasSalvas[exIdx] || '';
+        const k = getExercicioLoadKey(ex.n, exIdx);
+        const cargaAtual = cargasAtuais[k] ?? cargasAtuais[exIdx] ?? '';
+        const cargaAnterior = (cargasAnteriores[k] ?? '').toString().trim();
         const dbEx = ex.i ? EXERCICIOS_DB.find(item => item.id === ex.i) : null;
         const cardKey = `${divIdx}_${exIdx}`;
 
@@ -2053,6 +2111,8 @@
           </div>
         ` : '';
 
+        const nomeEscapado = (ex.n || '').replace(/'/g, "\\'");
+
         card.innerHTML = `
           <div class="flex items-start gap-3">
             <input type="checkbox" ${feito ? 'checked' : ''} onchange="toggleCheck(${divIdx}, ${exIdx}, this.checked)" class="mt-1 w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0">
@@ -2064,8 +2124,11 @@
                 ${ex.d ? `<span class="bg-slate-800 text-amber-400 px-2.5 py-1 rounded-lg">Descanso: ${ex.d}</span>` : ''}
                 <div class="flex items-center bg-slate-950/90 border border-slate-700 rounded-lg px-2 py-0.5">
                   <i class="fa-solid fa-weight-hanging text-slate-400 text-[10px] mr-1.5"></i>
-                  <input type="text" value="${cargaAtual}" oninput="salvarCargaExercicio(${divIdx}, ${exIdx}, this.value)" placeholder="Carga (kg)" class="w-20 bg-transparent text-xs text-white focus:outline-none">
+                  <input type="text" inputmode="decimal" value="${cargaAtual}" oninput="salvarCargaExercicio(${divIdx}, ${exIdx}, '${nomeEscapado}', this.value)" placeholder="Carga (kg)" class="w-20 bg-transparent text-xs text-white focus:outline-none">
                 </div>
+                <span id="prev-load-${divIdx}_${exIdx}" class="${cargaAnterior ? '' : 'hidden '}bg-purple-500/15 text-purple-300 border border-purple-500/30 px-2.5 py-1 rounded-lg">
+                  Anterior: ${cargaAnterior} kg
+                </span>
               </div>
             </div>
           </div>
@@ -2088,6 +2151,7 @@
     }
 
     function resetarCheckboxes() {
+      promoverCargasParaAnterior(abaAtiva);
       const keyPrefix = (treinoToken || 'local').slice(0, 20);
       const storageKey = `check_${keyPrefix}_${abaAtiva}`;
       localStorage.removeItem(storageKey);
