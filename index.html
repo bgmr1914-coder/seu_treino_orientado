@@ -1822,10 +1822,79 @@
       localStorage.setItem(atualKey, JSON.stringify({}));
     }
 
-    // Cronômetro de Duração do Treino
+    // Cronômetro de Duração do Treino (baseado no relógio real + persistência)
     let workoutSeconds = 0;
     let workoutRunning = false;
     let workoutInterval = null;
+
+    function getWorkoutStorageKey() {
+      return `workout_timer_${getFichaStorageId()}`;
+    }
+
+    function lerEstadoWorkout() {
+      const padrao = { running: false, elapsedBeforeRun: 0, startedAt: null };
+      try {
+        const raw = localStorage.getItem(getWorkoutStorageKey());
+        if (!raw) return padrao;
+        const parsed = JSON.parse(raw);
+        return {
+          running: !!parsed.running,
+          elapsedBeforeRun: Number(parsed.elapsedBeforeRun) || 0,
+          startedAt: parsed.startedAt ? Number(parsed.startedAt) : null
+        };
+      } catch (e) {
+        return padrao;
+      }
+    }
+
+    function salvarEstadoWorkout(estado) {
+      localStorage.setItem(getWorkoutStorageKey(), JSON.stringify(estado));
+    }
+
+    function calcularSegundosWorkout(estado = lerEstadoWorkout()) {
+      let total = estado.elapsedBeforeRun;
+      if (estado.running && estado.startedAt) {
+        total += Math.max(0, Math.floor((Date.now() - estado.startedAt) / 1000));
+      }
+      return total;
+    }
+
+    function atualizarBotaoWorkoutUI(running, temTempo) {
+      const btn = document.getElementById('btn-workout-toggle');
+      if (!btn) return;
+      if (running) {
+        btn.innerHTML = `<i class="fa-solid fa-pause mr-1"></i>Pausar`;
+        btn.className = "bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition";
+      } else if (temTempo > 0) {
+        btn.innerHTML = `<i class="fa-solid fa-play mr-1"></i>Continuar`;
+        btn.className = "bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition";
+      } else {
+        btn.innerHTML = `<i class="fa-solid fa-play mr-1"></i>Iniciar`;
+        btn.className = "bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition";
+      }
+    }
+
+    function sincronizarCronometroTreino() {
+      const estado = lerEstadoWorkout();
+      workoutSeconds = calcularSegundosWorkout(estado);
+      workoutRunning = estado.running;
+
+      const display = document.getElementById('workout-duration-display');
+      if (display) display.textContent = formatarDuracaoTreino(workoutSeconds);
+      atualizarBotaoWorkoutUI(workoutRunning, workoutSeconds);
+
+      clearInterval(workoutInterval);
+      workoutInterval = null;
+
+      if (workoutRunning) {
+        workoutInterval = setInterval(() => {
+          const atual = lerEstadoWorkout();
+          workoutSeconds = calcularSegundosWorkout(atual);
+          const el = document.getElementById('workout-duration-display');
+          if (el) el.textContent = formatarDuracaoTreino(workoutSeconds);
+        }, 1000);
+      }
+    }
 
     function formatarDuracaoTreino(seg) {
       const h = String(Math.floor(seg / 3600)).padStart(2, '0');
@@ -1835,32 +1904,26 @@
     }
 
     function toggleCronometroTreino() {
-      const btn = document.getElementById('btn-workout-toggle');
-      if (workoutRunning) {
-        clearInterval(workoutInterval);
-        workoutRunning = false;
-        btn.innerHTML = `<i class="fa-solid fa-play mr-1"></i>Continuar`;
-        btn.className = "bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition";
+      const estado = lerEstadoWorkout();
+      if (estado.running) {
+        const acumulado = calcularSegundosWorkout(estado);
+        salvarEstadoWorkout({ running: false, elapsedBeforeRun: acumulado, startedAt: null });
       } else {
-        workoutRunning = true;
-        btn.innerHTML = `<i class="fa-solid fa-pause mr-1"></i>Pausar`;
-        btn.className = "bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition";
-        workoutInterval = setInterval(() => {
-          workoutSeconds++;
-          document.getElementById('workout-duration-display').textContent = formatarDuracaoTreino(workoutSeconds);
-        }, 1000);
+        salvarEstadoWorkout({ running: true, elapsedBeforeRun: estado.elapsedBeforeRun, startedAt: Date.now() });
       }
+      sincronizarCronometroTreino();
     }
 
     function zerarCronometroTreino() {
-      clearInterval(workoutInterval);
-      workoutRunning = false;
-      workoutSeconds = 0;
-      document.getElementById('workout-duration-display').textContent = "00:00:00";
-      const btn = document.getElementById('btn-workout-toggle');
-      btn.innerHTML = `<i class="fa-solid fa-play mr-1"></i>Iniciar`;
-      btn.className = "bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition";
+      localStorage.removeItem(getWorkoutStorageKey());
+      sincronizarCronometroTreino();
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && treinoAtualData) {
+        sincronizarCronometroTreino();
+      }
+    });
 
     // Check-in Simples de Frequência Semanal
     function getWeekKey() {
@@ -1957,6 +2020,7 @@
       }
 
       renderizarCheckinSemanal();
+      sincronizarCronometroTreino();
 
       const hojeStr = DIAS_MAP_JS[new Date().getDay()];
       const idxHoje = data.div.findIndex(d => Array.isArray(d.dias) && d.dias.includes(hojeStr));
