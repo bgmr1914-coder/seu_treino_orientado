@@ -14,7 +14,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="min-h-screen pb-24">
+<body class="min-h-screen pb-28">
 
   <!-- ==================== 1. TELA DE ACESSO / PERFIS DO PERSONAL ==================== -->
   <div id="login-view" class="hidden min-h-screen flex items-center justify-center p-4">
@@ -53,7 +53,10 @@
         </div>
 
         <div>
-          <label class="block text-xs text-slate-300 font-semibold mb-1.5">PIN de Acesso</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs text-slate-300 font-semibold">PIN de Acesso</label>
+            <button type="button" onclick="redefinirPinEsquecido()" class="text-[11px] text-amber-400 hover:underline">Esqueci meu PIN</button>
+          </div>
           <div class="relative">
             <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
             <input id="login-pin" type="password" inputmode="numeric" placeholder="Digite o PIN deste perfil" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500">
@@ -123,22 +126,96 @@
         </button>
       </div>
 
-      <div class="p-4 space-y-3 bg-slate-900/95 border-b border-slate-800">
+      <div class="p-4 space-y-2.5 bg-slate-900/95 border-b border-slate-800">
         <div class="relative">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
           <input id="lib-search" oninput="filtrarBiblioteca()" type="text" placeholder="Buscar exercício (ex: Supino, Agachamento, Puxada...)" class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
         </div>
-        <div id="lib-filters" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+        <div>
+          <span class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Grupo Muscular</span>
+          <div id="lib-filters" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+        </div>
+        <div>
+          <span class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Equipamento</span>
+          <div id="lib-equip-filters" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+        </div>
       </div>
 
       <div id="lib-list" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
     </div>
   </div>
 
+  <!-- ==================== MODAL / MODELOS & BACKUP ==================== -->
+  <div id="templates-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-xl rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Produtividade & Segurança</span>
+          <h3 class="text-lg font-extrabold text-white">Modelos de Treino e Backup</h3>
+        </div>
+        <button onclick="fecharModalModelos()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-5 flex-1">
+        <!-- Salvar Modelo Atual -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <label class="block text-xs font-bold text-emerald-400 uppercase tracking-wider">Salvar Ficha Atual como Modelo</label>
+          <div class="flex gap-2">
+            <input id="novo-modelo-nome" type="text" placeholder="Ex: Hipertrofia ABC Masculino" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+            <button type="button" onclick="salvarModeloAtual()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 rounded-xl whitespace-nowrap">
+              <i class="fa-solid fa-bookmark mr-1"></i> Salvar
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista de Modelos Salvos -->
+        <div>
+          <span class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Modelos Salvos neste Aparelho</span>
+          <div id="modelos-salvos-lista" class="space-y-2"></div>
+        </div>
+
+        <!-- Backup Exportar / Importar -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <span class="block text-xs font-bold text-sky-400 uppercase tracking-wider"><i class="fa-solid fa-shield-halved mr-1"></i> Backup Local (Perfis + Modelos)</span>
+          <p class="text-xs text-slate-400">Exporte um arquivo de segurança para restaurar seus perfis e modelos em outro celular ou navegador.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="exportarBackupLocal()" class="bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-download"></i> Exportar Backup
+            </button>
+            <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-upload"></i> Importar Backup
+              <input type="file" accept=".json" onchange="importarBackupLocal(event)" class="hidden">
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL / ALTERAR PIN ==================== -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-extrabold text-white"><i class="fa-solid fa-key text-emerald-400 mr-1.5"></i>Alterar PIN do Perfil</h3>
+        <button onclick="fecharModalPin()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Novo PIN (mínimo 4 números)</label>
+        <input id="alterar-pin-input" type="password" inputmode="numeric" placeholder="Digite o novo PIN" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="fecharModalPin()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs py-2.5 rounded-xl">Cancelar</button>
+        <button type="button" onclick="salvarNovoPinPerfil()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl">Salvar Novo PIN</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 2. MODO PERSONAL (CRIADOR) ==================== -->
   <div id="builder-view" class="hidden max-w-3xl mx-auto p-4 sm:p-6">
     <!-- Cabeçalho do Personal com Foto do Perfil Ativo -->
-    <header class="glass rounded-2xl p-4 sm:p-5 mb-6 flex items-center justify-between gap-3 border border-slate-700/80">
+    <header class="glass rounded-2xl p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-3 border border-slate-700/80">
       <div class="flex items-center gap-3.5 min-w-0">
         <label for="personal-foto-input" class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-800 border-2 border-dashed border-emerald-500/60 hover:border-emerald-400 flex items-center justify-center overflow-hidden cursor-pointer shrink-0 group transition" title="Toque para alterar a foto deste perfil">
           <img id="builder-personal-avatar" src="" alt="Foto do Personal" class="hidden w-full h-full object-cover">
@@ -162,11 +239,17 @@
             <button id="btn-remover-foto" type="button" onclick="removerFotoPerfilAtivo()" class="hidden text-[11px] text-red-400 hover:underline">
               • Remover
             </button>
+            <button type="button" onclick="abrirModalPin()" class="text-[11px] text-amber-400 hover:underline font-semibold">
+              • Alterar PIN
+            </button>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+        <button onclick="abrirModalModelos()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl border border-slate-700 transition" title="Modelos e Backup">
+          <i class="fa-solid fa-folder-open text-amber-400"></i> <span class="hidden sm:inline ml-1">Modelos</span>
+        </button>
         <button onclick="carregarExemplo()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl border border-slate-700 transition" title="Preencher exemplo">
           <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i> <span class="hidden sm:inline ml-1">Exemplo</span>
         </button>
@@ -199,10 +282,10 @@
       </div>
 
       <!-- Opção da foto no link -->
-      <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-xs">
+      <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
         <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
           <input id="incluir-foto-link" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded">
-          Incluir foto do personal no link <span class="text-slate-500">(desmarque para link mínimo)</span>
+          Incluir foto do personal no link <span class="text-slate-500">(desmarque para link ainda menor)</span>
         </label>
       </div>
     </div>
@@ -216,21 +299,27 @@
 
     <!-- Gerar Link -->
     <div class="glass rounded-2xl p-5 mt-8 border-emerald-500/30">
-      <button onclick="gerarLink()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-3.5 rounded-xl transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+      <button id="btn-gerar-link" onclick="gerarLink()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-3.5 rounded-xl transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
         <i class="fa-solid fa-link"></i> Gerar Link Curto para o Aluno
       </button>
 
       <div id="resultado-link" class="hidden mt-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <label class="block text-xs text-emerald-400 font-semibold">Link gerado! Envie para o aluno:</label>
+          <label class="block text-xs text-emerald-400 font-semibold">Link pronto para enviar:</label>
           <span id="link-tamanho-info" class="text-[11px] text-slate-400"></span>
         </div>
+
+        <div id="link-aviso-longo" class="hidden bg-amber-500/15 border border-amber-500/40 rounded-xl px-3 py-2 text-xs text-amber-200">
+          <i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i>
+          <strong>Link grande:</strong> se o WhatsApp cortar o link por causa da foto embutida, desmarque <em>"Incluir foto do personal no link"</em> acima e gere novamente.
+        </div>
+
         <div class="flex gap-2">
           <input id="link-gerado" type="text" readonly class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-300">
           <button onclick="copiarLink()" class="bg-slate-800 hover:bg-slate-700 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap transition">
             <i class="fa-regular fa-copy mr-1"></i> Copiar
           </button>
-          <button id="btn-encurtar" type="button" onclick="encurtarUrlExterna()" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-3 rounded-xl text-xs font-bold whitespace-nowrap transition" title="Gerar link mini via is.gd">
+          <button id="btn-encurtar" type="button" onclick="encurtarUrlExterna()" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-3 rounded-xl text-xs font-bold whitespace-nowrap transition" title="Tentar encurtar novamente via is.gd">
             <i class="fa-solid fa-compress mr-1"></i> Mini URL
           </button>
         </div>
@@ -257,7 +346,7 @@
     </div>
 
     <!-- Cabeçalho do Aluno com Foto do Personal -->
-    <div class="glass rounded-2xl p-5 mb-5 relative overflow-hidden">
+    <div class="glass rounded-2xl p-5 mb-4 relative overflow-hidden">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3.5 min-w-0">
           <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border-2 border-emerald-500/50 flex items-center justify-center overflow-hidden shrink-0 shadow-lg">
@@ -281,28 +370,97 @@
       </div>
     </div>
 
-    <!-- Abas por Dia da Semana / Divisão -->
-    <div id="view-tabs" class="flex gap-2 overflow-x-auto pb-2 mb-4 no-scrollbar"></div>
-
-    <!-- Lista de Exercícios (com imagem grande pausada + botão Play/Pausar) -->
-    <div id="view-exercicios" class="space-y-4"></div>
-
-    <!-- Cronômetro Flutuante -->
-    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md glass rounded-2xl p-3 shadow-2xl border border-slate-700 flex items-center justify-between z-40">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
-          <i class="fa-solid fa-stopwatch text-lg"></i>
+    <!-- Painel Compacto: Cronômetro de Duração do Treino + Check-in de Presença -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+      <!-- Contador de Duração do Treino -->
+      <div class="glass rounded-2xl p-3.5 border border-slate-700/80 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-hourglass-half"></i>
+          </div>
+          <div>
+            <span class="block text-[10px] font-bold uppercase text-slate-400">Tempo de Treino</span>
+            <span id="workout-duration-display" class="text-lg font-extrabold font-mono text-white">00:00:00</span>
+          </div>
         </div>
-        <div>
-          <div class="text-[11px] text-slate-400 uppercase font-bold">Descanso</div>
-          <div id="timer-display" class="text-xl font-extrabold font-mono text-white">01:00</div>
+        <div class="flex items-center gap-1">
+          <button id="btn-workout-toggle" type="button" onclick="toggleCronometroTreino()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition">
+            <i class="fa-solid fa-play mr-1"></i>Iniciar
+          </button>
+          <button type="button" onclick="zerarCronometroTreino()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-2.5 py-2 rounded-xl" title="Zerar tempo">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
         </div>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button onclick="iniciarTimer(45)" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-bold">45s</button>
-        <button onclick="iniciarTimer(60)" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-bold">60s</button>
-        <button onclick="iniciarTimer(90)" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-bold">90s</button>
-        <button onclick="pararTimer()" class="px-2.5 py-1.5 bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded-lg text-xs font-bold">
+
+      <!-- Check-in Simples de Presença -->
+      <div class="glass rounded-2xl p-3.5 border border-slate-700/80 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="block text-[10px] font-bold uppercase text-slate-400">Frequência Semanal</span>
+            <span id="checkin-count-label" class="text-xs font-bold text-emerald-400">0 dias marcados</span>
+          </div>
+          <button id="btn-checkin-hoje" type="button" onclick="toggleCheckinHoje()" class="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-extrabold text-xs px-3 py-1.5 rounded-xl transition">
+            <i class="fa-solid fa-calendar-check mr-1"></i>Check-in Hoje
+          </button>
+        </div>
+        <div id="checkin-dias-bar" class="flex justify-between gap-1"></div>
+      </div>
+    </div>
+
+    <!-- Abas por Dia da Semana / Divisão -->
+    <div id="view-tabs" class="flex gap-2 overflow-x-auto pb-2 mb-3 no-scrollbar"></div>
+
+    <!-- Observação / Aquecimento da Divisão Ativa -->
+    <div id="view-div-obs" class="hidden mb-3 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3.5 py-2.5 text-xs text-amber-200"></div>
+
+    <!-- Barra de Progresso do Treino -->
+    <div class="glass rounded-2xl p-3.5 mb-4 border border-slate-700/70">
+      <div class="flex items-center justify-between text-xs mb-1.5">
+        <span class="font-bold text-slate-300">Progresso do Treino</span>
+        <span id="progress-text" class="font-extrabold text-emerald-400">0 de 0 concluídos • 0%</span>
+      </div>
+      <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden">
+        <div id="progress-bar-fill" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Card de Parabéns (100% Concluído) -->
+    <div id="treino-concluido-card" class="hidden mb-4 bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-sky-500/20 border border-emerald-500/50 rounded-2xl p-4 text-center space-y-2 shadow-lg">
+      <div class="text-2xl">🏆💪</div>
+      <h3 class="text-base font-extrabold text-white">Treino Concluído!</h3>
+      <p id="treino-concluido-resumo" class="text-xs text-slate-200">Parabéns por finalizar todos os exercícios de hoje!</p>
+      <div class="pt-1 flex justify-center gap-2">
+        <button type="button" onclick="resetarCheckboxes()" class="bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl">
+          Zerar para Próximo Treino
+        </button>
+      </div>
+    </div>
+
+    <!-- Lista de Exercícios (com imagem grande pausada + botão Play/Pausar + campo de carga) -->
+    <div id="view-exercicios" class="space-y-4"></div>
+
+    <!-- Cronômetro Flutuante de Descanso -->
+    <div class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[95%] max-w-md glass rounded-2xl p-2.5 sm:p-3 shadow-2xl border border-slate-700 flex items-center justify-between gap-2 z-40">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold shrink-0">
+          <i class="fa-solid fa-stopwatch text-base"></i>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-400 uppercase font-bold">Descanso</div>
+          <div id="timer-display" class="text-lg sm:text-xl font-extrabold font-mono text-white">01:00</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1 flex-wrap justify-end">
+        <button onclick="ajustarTimer(-15)" class="px-2 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-[11px] font-bold text-slate-300">-15s</button>
+        <button onclick="iniciarTimer(45)" class="px-2 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-[11px] font-bold">45s</button>
+        <button onclick="iniciarTimer(60)" class="px-2 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-[11px] font-bold">60s</button>
+        <button onclick="iniciarTimer(90)" class="px-2 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-[11px] font-bold">90s</button>
+        <button onclick="ajustarTimer(15)" class="px-2 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-[11px] font-bold text-slate-300">+15s</button>
+        <button id="btn-timer-pause" onclick="togglePausarTimer()" class="px-2.5 py-1.5 bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 rounded-lg text-[11px] font-bold" title="Pausar/Retomar">
+          <i class="fa-solid fa-pause"></i>
+        </button>
+        <button onclick="pararTimer()" class="px-2.5 py-1.5 bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded-lg text-[11px] font-bold" title="Parar">
           <i class="fa-solid fa-stop"></i>
         </button>
       </div>
@@ -314,8 +472,10 @@
     const STORAGE_PROFILES_KEY = "personal_profiles_v1";
     const STORAGE_ACTIVE_PROFILE_KEY = "personal_active_profile_id";
     const SESSION_ACTIVE_PROFILE_KEY = "personal_session_profile_id";
+    const STORAGE_TEMPLATES_KEY = "personal_templates_v1";
 
     let perfisSalvos = JSON.parse(localStorage.getItem(STORAGE_PROFILES_KEY) || "[]");
+    let modelosSalvos = JSON.parse(localStorage.getItem(STORAGE_TEMPLATES_KEY) || "[]");
     let perfilSelecionadoLoginId = null;
     let perfilAtivo = null;
     let novoPerfilFotoTemp = "";
@@ -324,12 +484,15 @@
       localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(perfisSalvos));
     }
 
+    function salvarListaModelos() {
+      localStorage.setItem(STORAGE_TEMPLATES_KEY, JSON.stringify(modelosSalvos));
+    }
+
     function redimensionarFotoAvatar(file, callback) {
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          // 72x72 WebP/JPEG ultra compacto (~500 bytes) para link bem menor e boa nitidez no avatar
           const canvas = document.createElement('canvas');
           const size = 72;
           canvas.width = size;
@@ -381,7 +544,6 @@
       listaEl.innerHTML = '';
 
       if (perfisSalvos.length === 0) {
-        // Nenhum perfil ainda: mostra direto o cadastro do primeiro personal
         wrapper.classList.add('hidden');
         formLogin.classList.add('hidden');
         btnAbrirNovo.classList.add('hidden');
@@ -431,7 +593,6 @@
         listaEl.appendChild(btn);
       });
 
-      // Atualiza o box de PIN para o perfil selecionado
       const atual = perfisSalvos.find(p => p.id === perfilSelecionadoLoginId);
       if (atual) {
         formLogin.classList.remove('hidden');
@@ -514,6 +675,19 @@
       }
     }
 
+    function redefinirPinEsquecido() {
+      const atual = perfisSalvos.find(p => p.id === perfilSelecionadoLoginId);
+      if (!atual) return;
+      const novoPin = prompt(`Redefinir PIN do perfil "${atual.nome}".\nDigite um novo PIN (mínimo 4 números):`);
+      if (!novoPin || novoPin.trim().length < 4) {
+        if (novoPin !== null) alert("O novo PIN precisa ter pelo menos 4 caracteres.");
+        return;
+      }
+      atual.pin = novoPin.trim();
+      salvarListaPerfis();
+      alert("PIN redefinido com sucesso! Agora digite o novo PIN para entrar.");
+    }
+
     function excluirPerfilSelecionado() {
       const atual = perfisSalvos.find(p => p.id === perfilSelecionadoLoginId);
       if (!atual) return;
@@ -531,6 +705,30 @@
       document.getElementById('builder-view').classList.add('hidden');
       document.getElementById('login-pin').value = '';
       mostrarTelaLogin();
+    }
+
+    function abrirModalPin() {
+      document.getElementById('alterar-pin-input').value = '';
+      document.getElementById('pin-modal').classList.remove('hidden');
+    }
+
+    function fecharModalPin() {
+      document.getElementById('pin-modal').classList.add('hidden');
+    }
+
+    function salvarNovoPinPerfil() {
+      if (!perfilAtivo) return;
+      const novoPin = document.getElementById('alterar-pin-input').value.trim();
+      if (novoPin.length < 4) {
+        alert("O PIN deve ter pelo menos 4 números.");
+        return;
+      }
+      perfilAtivo.pin = novoPin;
+      const idx = perfisSalvos.findIndex(p => p.id === perfilAtivo.id);
+      if (idx >= 0) perfisSalvos[idx] = perfilAtivo;
+      salvarListaPerfis();
+      fecharModalPin();
+      alert("PIN alterado com sucesso!");
     }
 
     // ==================== ATUALIZAÇÃO DE FOTO E NOME DO PERFIL ATIVO ====================
@@ -589,7 +787,170 @@
       }
     }
 
-    // ==================== BASE DE DADOS DE EXERCÍCIOS + ANIMAÇÕES ====================
+    // ==================== MODELOS DE TREINO & BACKUP LOCAL ====================
+    function abrirModalModelos() {
+      renderizarListaModelos();
+      document.getElementById('templates-modal').classList.remove('hidden');
+    }
+
+    function fecharModalModelos() {
+      document.getElementById('templates-modal').classList.add('hidden');
+    }
+
+    function coletarDivisoesDoEditor() {
+      const divisoes = [];
+      document.querySelectorAll('.division-block').forEach(block => {
+        const titulo = block.querySelector('.division-title').value.trim() || 'Treino';
+        const obsDiv = block.querySelector('.division-obs').value.trim();
+        const dias = [];
+        block.querySelectorAll('.day-chip.bg-emerald-500').forEach(chip => {
+          dias.push(chip.dataset.dia);
+        });
+
+        const exercicios = [];
+        block.querySelectorAll('.exercise-item').forEach(item => {
+          const nome = item.querySelector('.ex-nome').value.trim();
+          if (nome) {
+            exercicios.push({
+              i: item.dataset.exId || '',
+              n: nome,
+              s: item.querySelector('.ex-series').value.trim(),
+              r: item.querySelector('.ex-reps').value.trim(),
+              d: item.querySelector('.ex-descanso').value.trim(),
+              o: item.querySelector('.ex-obs').value.trim()
+            });
+          }
+        });
+        if (exercicios.length > 0) {
+          divisoes.push({ t: titulo, dias: dias, od: obsDiv, e: exercicios });
+        }
+      });
+      return divisoes;
+    }
+
+    function salvarModeloAtual() {
+      const nomeModelo = document.getElementById('novo-modelo-nome').value.trim();
+      if (!nomeModelo) {
+        alert("Digite um nome para o modelo (ex: Hipertrofia ABC).");
+        return;
+      }
+      const divisoes = coletarDivisoesDoEditor();
+      if (divisoes.length === 0) {
+        alert("Adicione pelo menos 1 exercício antes de salvar como modelo.");
+        return;
+      }
+      modelosSalvos.push({
+        id: 'mod_' + Date.now(),
+        nome: nomeModelo,
+        objetivo: document.getElementById('treino-objetivo').value.trim(),
+        obsGeral: document.getElementById('treino-obs').value.trim(),
+        divisoes: divisoes
+      });
+      salvarListaModelos();
+      document.getElementById('novo-modelo-nome').value = '';
+      renderizarListaModelos();
+    }
+
+    function renderizarListaModelos() {
+      const lista = document.getElementById('modelos-salvos-lista');
+      lista.innerHTML = '';
+      if (modelosSalvos.length === 0) {
+        lista.innerHTML = `<div class="text-xs text-slate-500 text-center py-4 bg-slate-950/50 rounded-xl border border-slate-800">Nenhum modelo salvo ainda.</div>`;
+        return;
+      }
+      modelosSalvos.forEach(mod => {
+        const row = document.createElement('div');
+        row.className = 'bg-slate-800/80 border border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-white truncate">${mod.nome}</div>
+            <div class="text-[11px] text-slate-400">${mod.divisoes.length} divisão(ões) ${mod.objetivo ? '• ' + mod.objetivo : ''}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="aplicarModelo('${mod.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-lg">Usar</button>
+            <button type="button" onclick="excluirModelo('${mod.id}')" class="text-slate-400 hover:text-red-400 px-2 py-1.5 text-xs"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `;
+        lista.appendChild(row);
+      });
+    }
+
+    function aplicarModelo(modId) {
+      const mod = modelosSalvos.find(m => m.id === modId);
+      if (!mod) return;
+      document.getElementById('treino-objetivo').value = mod.objetivo || '';
+      document.getElementById('treino-obs').value = mod.obsGeral || '';
+      document.getElementById('divisoes-container').innerHTML = '';
+
+      mod.divisoes.forEach(d => {
+        adicionarDivisao(d.t, d.dias || [], d.od || '');
+        const lists = document.querySelectorAll('.exercises-list');
+        const targetList = lists[lists.length - 1];
+        d.e.forEach(ex => {
+          adicionarExercicio(targetList, {
+            id: ex.i,
+            nome: ex.n,
+            series: ex.s,
+            reps: ex.r,
+            descanso: ex.d,
+            obs: ex.o
+          });
+        });
+      });
+      fecharModalModelos();
+    }
+
+    function excluirModelo(modId) {
+      modelosSalvos = modelosSalvos.filter(m => m.id !== modId);
+      salvarListaModelos();
+      renderizarListaModelos();
+    }
+
+    function exportarBackupLocal() {
+      const dados = {
+        versao: 1,
+        dataExportacao: new Date().toISOString(),
+        perfis: perfisSalvos,
+        modelos: modelosSalvos
+      };
+      const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_personal_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importarBackupLocal(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const dados = JSON.parse(e.target.result);
+          if (Array.isArray(dados.perfis)) {
+            dados.perfis.forEach(p => {
+              if (!perfisSalvos.some(ex => ex.id === p.id)) perfisSalvos.push(p);
+            });
+            salvarListaPerfis();
+          }
+          if (Array.isArray(dados.modelos)) {
+            dados.modelos.forEach(m => {
+              if (!modelosSalvos.some(ex => ex.id === m.id)) modelosSalvos.push(m);
+            });
+            salvarListaModelos();
+          }
+          renderizarListaModelos();
+          alert("Backup importado com sucesso!");
+        } catch (err) {
+          alert("Arquivo de backup inválido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== BASE DE DADOS AMPLIADA DE EXERCÍCIOS + ANIMAÇÕES ====================
     const CDN_BASE = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/";
 
     const EXERCICIOS_DB = [
@@ -601,6 +962,7 @@
       { id: "p5", nome: "Crucifixo na Máquina (Peck Deck)", musculo: "Peito", equip: "Máquina", folder: "Butterfly", dica: "Ajuste o banco para que as mãos fiquem na altura dos ombros. Contraia o peito no centro por 1 segundo." },
       { id: "p6", nome: "Crossover Polia Alta", musculo: "Peito", equip: "Polia", folder: "Cable_Crossover", dica: "Incline levemente o tronco à frente e feche os braços em direção à linha da cintura." },
       { id: "p7", nome: "Flexão de Braços (Push-up)", musculo: "Peito", equip: "Peso Corporal", folder: "Pushups", dica: "Corpo alinhado da cabeça aos calcanhares, abdômen contraído e cotovelos apontando para trás." },
+      { id: "p8", nome: "Supino Inclinado com Barra", musculo: "Peito", equip: "Barra", folder: "Barbell_Incline_Bench_Press_-_Medium_Grip", dica: "Desça a barra na parte superior do peitoral mantendo os cotovelos sob controle." },
 
       // COSTAS
       { id: "c1", nome: "Puxada Frontal Aberta (Pulley)", musculo: "Costas", equip: "Polia", folder: "Wide-Grip_Lat_Pulldown", dica: "Estufe o peito, puxe a barra em direção à parte superior do peitoral trazendo os cotovelos para baixo." },
@@ -620,6 +982,7 @@
       { id: "l6", nome: "Afundo / Passada com Halteres", musculo: "Pernas", equip: "Halteres", folder: "Dumbbell_Lunges", dica: "Dê um passo largo, desça o joelho de trás em direção ao chão mantendo o tronco ereto." },
       { id: "l7", nome: "Elevação Pélvica com Barra", musculo: "Pernas", equip: "Barra", folder: "Barbell_Hip_Thrust", dica: "Apoie a base das escápulas no banco, suba o quadril contraindo fortemente os glúteos no topo." },
       { id: "l8", nome: "Panturrilha em Pé", musculo: "Pernas", equip: "Máquina", folder: "Standing_Calf_Raises", dica: "Amplitude máxima: desça bem o calcanhar alongando e suba na ponta dos pés segurando 1 segundo." },
+      { id: "l9", nome: "Cadeira Flexora Sentado", musculo: "Pernas", equip: "Máquina", folder: "Seated_Leg_Curl", dica: "Ajuste o apoio sobre as coxas e puxe os calcanhares até o máximo da amplitude." },
 
       // OMBROS
       { id: "o1", nome: "Desenvolvimento com Halteres", musculo: "Ombros", equip: "Halteres", folder: "Dumbbell_Shoulder_Press", dica: "Empurre os halteres acima da cabeça sem arquear excessivamente a lombar." },
@@ -628,6 +991,7 @@
       { id: "o4", nome: "Elevação Lateral na Polia", musculo: "Ombros", equip: "Polia", folder: "Cable_Seated_Lateral_Raise", dica: "Mantém tensão constante durante todo o arco do movimento." },
       { id: "o5", nome: "Elevação Frontal com Halteres", musculo: "Ombros", equip: "Halteres", folder: "Front_Dumbbell_Raise", dica: "Eleve o peso à frente até a altura dos olhos controlando a descida." },
       { id: "o6", nome: "Crucifixo Inverso (Posterior de Ombro)", musculo: "Ombros", equip: "Halteres", folder: "Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench", dica: "Tronco inclinado, abra os braços focando na parte de trás dos ombros." },
+      { id: "o7", nome: "Face Pull na Polia", musculo: "Ombros", equip: "Polia", folder: "Face_Pull", dica: "Puxe a corda em direção à testa abrindo os cotovelos para trabalhar posterior de ombro e manguito." },
 
       // BÍCEPS
       { id: "b1", nome: "Rosca Direta com Barra", musculo: "Bíceps", equip: "Barra", folder: "Barbell_Curl", dica: "Cotovelos fixos ao lado do corpo, suba a barra sem balançar o tronco." },
@@ -650,13 +1014,15 @@
     ];
 
     const MUSCULOS = ["Todos", "Peito", "Costas", "Pernas", "Ombros", "Bíceps", "Tríceps", "Abdômen"];
+    const EQUIPAMENTOS = ["Todos", "Barra", "Halteres", "Máquina", "Polia", "Peso Corporal"];
     const DIAS_SEMANA = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
     const DIAS_MAP_JS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
     let musculoSelecionado = "Todos";
+    let equipamentoSelecionado = "Todos";
     let listaAlvoAtual = null;
 
-    // Controle de Play/Pausa individual das animações (começam pausadas para economizar dados!)
+    // Controle de Play/Pausa individual das animações
     let playingCardKey = null;
     let playingIntervalId = null;
 
@@ -674,7 +1040,7 @@
         }
         if (prevBtn) {
           prevBtn.innerHTML = `<i class="fa-solid fa-play mr-1.5"></i>Play Execução`;
-          prevBtn.className = "bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-full shadow-lg flex items-center transition";
+          prevBtn.className = "bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-full shadow-lg flex items-center transition absolute bottom-2.5 right-2.5";
         }
         if (prevBadge) {
           prevBadge.textContent = "Pausado";
@@ -684,13 +1050,11 @@
     }
 
     function toggleAnimacaoCard(cardKey, folder) {
-      // Se já estava tocando este mesmo card, pausa!
       if (playingCardKey === cardKey) {
         pararAnimacaoAtiva();
         return;
       }
 
-      // Pausa qualquer outro que estivesse tocando antes (economiza bateria e dados)
       pararAnimacaoAtiva();
 
       playingCardKey = cardKey;
@@ -704,7 +1068,7 @@
 
       if (btnEl) {
         btnEl.innerHTML = `<i class="fa-solid fa-pause mr-1.5"></i>Pausar`;
-        btnEl.className = "bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-full shadow-lg flex items-center transition";
+        btnEl.className = "bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-full shadow-lg flex items-center transition absolute bottom-2.5 right-2.5";
       }
       if (badgeEl) {
         badgeEl.textContent = "Rodando...";
@@ -725,6 +1089,7 @@
       listaAlvoAtual = listEl;
       document.getElementById('lib-search').value = '';
       musculoSelecionado = "Todos";
+      equipamentoSelecionado = "Todos";
       renderizarFiltrosBiblioteca();
       filtrarBiblioteca();
       document.getElementById('library-modal').classList.remove('hidden');
@@ -751,6 +1116,23 @@
         };
         container.appendChild(btn);
       });
+
+      const equipContainer = document.getElementById('lib-equip-filters');
+      equipContainer.innerHTML = '';
+      EQUIPAMENTOS.forEach(eq => {
+        const btn = document.createElement('button');
+        const ativo = eq === equipamentoSelecionado;
+        btn.className = `px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${
+          ativo ? 'bg-sky-400 text-slate-950' : 'bg-slate-800/80 text-slate-400 hover:bg-slate-700'
+        }`;
+        btn.textContent = eq;
+        btn.onclick = () => {
+          equipamentoSelecionado = eq;
+          renderizarFiltrosBiblioteca();
+          filtrarBiblioteca();
+        };
+        equipContainer.appendChild(btn);
+      });
     }
 
     function filtrarBiblioteca() {
@@ -760,12 +1142,13 @@
 
       const filtrados = EXERCICIOS_DB.filter(ex => {
         const matchMusculo = musculoSelecionado === "Todos" || ex.musculo === musculoSelecionado;
+        const matchEquip = equipamentoSelecionado === "Todos" || ex.equip === equipamentoSelecionado;
         const matchTexto = ex.nome.toLowerCase().includes(termo) || ex.equip.toLowerCase().includes(termo);
-        return matchMusculo && matchTexto;
+        return matchMusculo && matchEquip && matchTexto;
       });
 
       if (filtrados.length === 0) {
-        listContainer.innerHTML = `<div class="text-center text-slate-400 text-sm py-8">Nenhum exercício encontrado. Você também pode digitar manualmente na ficha!</div>`;
+        listContainer.innerHTML = `<div class="text-center text-slate-400 text-sm py-8">Nenhum exercício encontrado com esses filtros. Use "Digitar Manual" para personalizar!</div>`;
         return;
       }
 
@@ -983,10 +1366,7 @@
       return LZ;
     })();
 
-    // Serialização tabular ultra enxuta (sem aspas/colchetes de JSON repetidos)
-    // Separadores:  entre blocos principais,  entre divisões,  entre campos da divisão,  entre exercícios,  entre campos do exercício
     function encodePayloadUltraCurto(p) {
-      // Remove prefixo "data:image/...;base64," da foto (guarda tipo:rawBase64) para comprimir muito melhor!
       let fotoCompacta = "";
       if (p.pf && p.pf.startsWith("data:image/")) {
         const m = p.pf.match(/^data:image\/([a-z]+);base64,(.+)$/);
@@ -998,12 +1378,12 @@
         const exsStr = d.e.map(ex => {
           const dbItem = ex.i ? EXERCICIOS_DB.find(x => x.id === ex.i) : null;
           const nomeSalvar = (dbItem && dbItem.nome === ex.n) ? "" : ex.n;
-          return [ex.i || "", nomeSalvar, ex.s || "", ex.r || "", ex.d || "", ex.o || ""].join("");
-        }).join("");
-        return [d.t, diasBitmask, exsStr].join("");
-      }).join("");
+          return [ex.i || "", nomeSalvar, ex.s || "", ex.r || "", ex.d || "", ex.o || ""].join("\x05");
+        }).join("\x04");
+        return [d.t, diasBitmask, exsStr, d.od || ""].join("\x03");
+      }).join("\x02");
 
-      const bruto = [p.a, p.p || "", fotoCompacta, p.obj || "", p.obs || "", divsStr].join("");
+      const bruto = [p.a, p.p || "", fotoCompacta, p.obj || "", p.obs || "", divsStr].join("\x01");
       return LZString.compressToEncodedURIComponent(bruto);
     }
 
@@ -1011,7 +1391,7 @@
       const raw = LZString.decompressFromEncodedURIComponent(token);
       if (!raw) throw new Error("Token inválido");
 
-      const partes = raw.split("");
+      const partes = raw.split("\x01");
       let fotoFinal = "";
       if (partes[2]) {
         const [tipo, b64] = partes[2].split(":");
@@ -1020,16 +1400,16 @@
         }
       }
 
-      const divs = (partes[5] || "").split("").filter(Boolean).map(dStr => {
-        const [titulo, mask, exsRaw] = dStr.split("");
+      const divs = (partes[5] || "").split("\x02").filter(Boolean).map(dStr => {
+        const [titulo, mask, exsRaw, obsDiv] = dStr.split("\x03");
         const dias = [];
         if (mask) {
           for (let i = 0; i < DIAS_SEMANA.length; i++) {
             if (mask[i] === "1") dias.push(DIAS_SEMANA[i]);
           }
         }
-        const exercicios = (exsRaw || "").split("").filter(Boolean).map(eStr => {
-          const [id, nomeCustom, series, reps, desc, obs] = eStr.split("");
+        const exercicios = (exsRaw || "").split("\x04").filter(Boolean).map(eStr => {
+          const [id, nomeCustom, series, reps, desc, obs] = eStr.split("\x05");
           const dbItem = id ? EXERCICIOS_DB.find(x => x.id === id) : null;
           return {
             i: id || "",
@@ -1040,7 +1420,7 @@
             o: obs || ""
           };
         });
-        return { t: titulo || "Treino", dias: dias, e: exercicios };
+        return { t: titulo || "Treino", dias: dias, od: obsDiv || "", e: exercicios };
       });
 
       return {
@@ -1073,7 +1453,6 @@
     treinoToken = extrairTokenDaURL();
 
     if (treinoToken) {
-      // ALUNO: Pula login e abre direto a ficha!
       try {
         treinoAtualData = decodePayloadUltraCurto(treinoToken);
         iniciarModoAluno(treinoAtualData);
@@ -1082,7 +1461,6 @@
         mostrarTelaLogin();
       }
     } else {
-      // PERSONAL: Busca perfil ativo salvo na sessão/aparelho
       const savedId = sessionStorage.getItem(SESSION_ACTIVE_PROFILE_KEY) || localStorage.getItem(STORAGE_ACTIVE_PROFILE_KEY);
       const encontrado = savedId ? perfisSalvos.find(p => p.id === savedId) : null;
       if (encontrado) {
@@ -1099,11 +1477,11 @@
       atualizarPerfilAtivoUI();
 
       if (document.getElementById('divisoes-container').children.length === 0) {
-        adicionarDivisao('Treino A - Peito, Ombro e Tríceps', ['Seg', 'Qui']);
+        adicionarDivisao('Treino A - Peito, Ombro e Tríceps', ['Seg', 'Qui'], '');
       }
     }
 
-    function adicionarDivisao(tituloPadrao = '', diasMarcados = []) {
+    function adicionarDivisao(tituloPadrao = '', diasMarcados = [], obsDivisao = '') {
       const container = document.getElementById('divisoes-container');
       const idx = container.children.length;
       const letras = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
@@ -1119,33 +1497,63 @@
       const div = document.createElement('div');
       div.className = 'glass rounded-2xl p-5 division-block border border-slate-700/80';
       div.innerHTML = `
-        <div class="flex items-center justify-between gap-3 mb-3">
+        <div class="flex items-center justify-between gap-2 mb-3">
           <input type="text" value="${nomeSugerido}" class="division-title bg-transparent border-b border-emerald-500/50 text-lg font-bold text-emerald-400 focus:outline-none w-full pb-1" placeholder="Ex: Treino A - Peito e Tríceps">
-          <button onclick="this.closest('.division-block').remove()" class="text-slate-500 hover:text-red-400 text-sm px-2" title="Remover divisão">
+          <button type="button" onclick="duplicarDivisao(this.closest('.division-block'))" class="text-slate-400 hover:text-sky-400 text-xs bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700 whitespace-nowrap" title="Duplicar esta divisão">
+            <i class="fa-regular fa-clone mr-1"></i>Duplicar
+          </button>
+          <button type="button" onclick="this.closest('.division-block').remove()" class="text-slate-500 hover:text-red-400 text-sm px-2" title="Remover divisão">
             <i class="fa-solid fa-trash"></i>
           </button>
         </div>
 
         <!-- Seletor de Dias da Semana -->
-        <div class="mb-4">
+        <div class="mb-3">
           <span class="block text-[11px] text-slate-400 font-semibold mb-1.5"><i class="fa-regular fa-calendar mr-1 text-emerald-400"></i>Dias da semana para este treino:</span>
           <div class="flex flex-wrap gap-1.5 days-selector">
             ${diasBotoesHtml}
           </div>
         </div>
 
+        <!-- Aquecimento / Observação específica deste dia -->
+        <div class="mb-4">
+          <input type="text" value="${obsDivisao}" placeholder="Aquecimento / Obs deste dia (opcional - ex: 8 min esteira + mobilidade de ombro)" class="division-obs w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+        </div>
+
         <div class="exercises-list space-y-3"></div>
 
         <div class="mt-4 flex flex-wrap gap-2">
-          <button onclick="abrirBiblioteca(this.parentElement.previousElementSibling)" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/40 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+          <button type="button" onclick="abrirBiblioteca(this.parentElement.previousElementSibling)" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/40 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
             <i class="fa-solid fa-dumbbell"></i> Escolher da Base (com Animação)
           </button>
-          <button onclick="adicionarExercicio(this.parentElement.previousElementSibling)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+          <button type="button" onclick="adicionarExercicio(this.parentElement.previousElementSibling)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
             <i class="fa-solid fa-pen"></i> Digitar Manual
           </button>
         </div>
       `;
       container.appendChild(div);
+    }
+
+    function duplicarDivisao(block) {
+      const titulo = block.querySelector('.division-title').value.trim() + ' (Cópia)';
+      const obsDiv = block.querySelector('.division-obs').value.trim();
+      const dias = [];
+      block.querySelectorAll('.day-chip.bg-emerald-500').forEach(c => dias.push(c.dataset.dia));
+
+      adicionarDivisao(titulo, dias, obsDiv);
+      const lists = document.querySelectorAll('.exercises-list');
+      const novaLista = lists[lists.length - 1];
+
+      block.querySelectorAll('.exercise-item').forEach(item => {
+        adicionarExercicio(novaLista, {
+          id: item.dataset.exId || '',
+          nome: item.querySelector('.ex-nome').value.trim(),
+          series: item.querySelector('.ex-series').value.trim(),
+          reps: item.querySelector('.ex-reps').value.trim(),
+          descanso: item.querySelector('.ex-descanso').value.trim(),
+          obs: item.querySelector('.ex-obs').value.trim()
+        });
+      });
     }
 
     function toggleDiaSemana(btn) {
@@ -1159,20 +1567,34 @@
       }
     }
 
+    function moverExercicio(btn, direcao) {
+      const item = btn.closest('.exercise-item');
+      const list = item.parentElement;
+      if (direcao === -1 && item.previousElementSibling) {
+        list.insertBefore(item, item.previousElementSibling);
+      } else if (direcao === 1 && item.nextElementSibling) {
+        list.insertBefore(item.nextElementSibling, item);
+      }
+    }
+
     function adicionarExercicio(listEl, dados = {}) {
       const row = document.createElement('div');
       row.className = 'bg-slate-900/90 border border-slate-800 rounded-xl p-3 exercise-item space-y-2';
       row.dataset.exId = dados.id || '';
 
       const badgeAnim = dados.id
-        ? `<span class="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap"><i class="fa-solid fa-film mr-1"></i>Com Animação</span>`
+        ? `<span class="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap"><i class="fa-solid fa-film mr-1"></i>Animação</span>`
         : '';
 
       row.innerHTML = `
-        <div class="flex gap-2 items-center">
+        <div class="flex gap-1.5 items-center">
+          <div class="flex flex-col gap-0.5 shrink-0">
+            <button type="button" onclick="moverExercicio(this, -1)" class="text-slate-500 hover:text-emerald-400 text-[10px] px-1 leading-none" title="Subir"><i class="fa-solid fa-chevron-up"></i></button>
+            <button type="button" onclick="moverExercicio(this, 1)" class="text-slate-500 hover:text-emerald-400 text-[10px] px-1 leading-none" title="Descer"><i class="fa-solid fa-chevron-down"></i></button>
+          </div>
           <input type="text" value="${dados.nome || ''}" placeholder="Nome do exercício" class="ex-nome w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
           ${badgeAnim}
-          <button onclick="this.closest('.exercise-item').remove()" class="text-slate-500 hover:text-red-400 px-2">
+          <button type="button" onclick="this.closest('.exercise-item').remove()" class="text-slate-500 hover:text-red-400 px-2">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -1196,20 +1618,20 @@
       document.getElementById('treino-obs').value = 'Cadência controlada • 2s na descida';
       document.getElementById('divisoes-container').innerHTML = '';
 
-      adicionarDivisao('Treino A - Peito, Ombro e Tríceps', ['Seg', 'Qui']);
+      adicionarDivisao('Treino A - Peito, Ombro e Tríceps', ['Seg', 'Qui'], 'Aquecimento: 5 min esteira + 2 séries leves de manguito rotador');
       const listA = document.querySelectorAll('.exercises-list')[0];
       adicionarExercicio(listA, { id: 'p1', nome: 'Supino Reto com Barra', series: '4x', reps: '8 a 10', descanso: '90s', obs: 'Última série até a falha técnica' });
       adicionarExercicio(listA, { id: 'p2', nome: 'Supino Inclinado com Halteres', series: '3x', reps: '10 a 12', descanso: '60s', obs: '' });
       adicionarExercicio(listA, { id: 'o3', nome: 'Elevação Lateral com Halteres', series: '4x', reps: '12 a 15', descanso: '45s', obs: 'Drop-set na última série' });
       adicionarExercicio(listA, { id: 't1', nome: 'Tríceps Pulley Corda', series: '3x', reps: '12', descanso: '60s', obs: '' });
 
-      adicionarDivisao('Treino B - Costas e Bíceps', ['Ter', 'Sex']);
+      adicionarDivisao('Treino B - Costas e Bíceps', ['Ter', 'Sex'], 'Aquecimento: 1 série leve de puxada frontal (20 reps)');
       const listB = document.querySelectorAll('.exercises-list')[1];
       adicionarExercicio(listB, { id: 'c1', nome: 'Puxada Frontal Aberta (Pulley)', series: '4x', reps: '10 a 12', descanso: '75s', obs: 'Segurar 1s na contração' });
       adicionarExercicio(listB, { id: 'c5', nome: 'Remada Baixa Sentado (Triângulo)', series: '3x', reps: '10 a 12', descanso: '60s', obs: '' });
       adicionarExercicio(listB, { id: 'b1', nome: 'Rosca Direta com Barra', series: '3x', reps: '10 a 12', descanso: '60s', obs: '' });
 
-      adicionarDivisao('Treino C - Pernas Completo', ['Qua', 'Sáb']);
+      adicionarDivisao('Treino C - Pernas Completo', ['Qua', 'Sáb'], 'Aquecimento: 5 min bike + mobilidade de quadril e tornozelo');
       const listC = document.querySelectorAll('.exercises-list')[2];
       adicionarExercicio(listC, { id: 'l1', nome: 'Agachamento Livre com Barra', series: '4x', reps: '8 a 10', descanso: '90s', obs: '' });
       adicionarExercicio(listC, { id: 'l2', nome: 'Leg Press 45°', series: '4x', reps: '12', descanso: '75s', obs: '' });
@@ -1223,33 +1645,7 @@
         return null;
       }
 
-      const divisoes = [];
-      document.querySelectorAll('.division-block').forEach(block => {
-        const titulo = block.querySelector('.division-title').value.trim() || 'Treino';
-        const dias = [];
-        block.querySelectorAll('.day-chip.bg-emerald-500').forEach(chip => {
-          dias.push(chip.dataset.dia);
-        });
-
-        const exercicios = [];
-        block.querySelectorAll('.exercise-item').forEach(item => {
-          const nome = item.querySelector('.ex-nome').value.trim();
-          if (nome) {
-            exercicios.push({
-              i: item.dataset.exId || '',
-              n: nome,
-              s: item.querySelector('.ex-series').value.trim(),
-              r: item.querySelector('.ex-reps').value.trim(),
-              d: item.querySelector('.ex-descanso').value.trim(),
-              o: item.querySelector('.ex-obs').value.trim()
-            });
-          }
-        });
-        if (exercicios.length > 0) {
-          divisoes.push({ t: titulo, dias: dias, e: exercicios });
-        }
-      });
-
+      const divisoes = coletarDivisoesDoEditor();
       if (divisoes.length === 0) {
         alert('Adicione pelo menos 1 exercício.');
         return null;
@@ -1273,7 +1669,7 @@
       document.getElementById('btn-whatsapp').href = `https://wa.me/?text=${msgWhats}`;
     }
 
-    function gerarLink() {
+    async function gerarLink() {
       const payload = montarPayloadAtual();
       if (!payload) return;
 
@@ -1285,10 +1681,43 @@
       const separador = (window.location.protocol === 'file:' || window.location.protocol === 'content:') ? '#t=' : '?t=';
       const finalUrl = `${baseUrl}${separador}${encoded}`;
 
-      document.getElementById('link-gerado').value = finalUrl;
-      document.getElementById('link-tamanho-info').textContent = `${finalUrl.length} caracteres`;
+      const inputEl = document.getElementById('link-gerado');
+      const infoEl = document.getElementById('link-tamanho-info');
+      const avisoLongoEl = document.getElementById('link-aviso-longo');
+      const btnGerar = document.getElementById('btn-gerar-link');
+
+      inputEl.value = finalUrl;
+      infoEl.textContent = `${finalUrl.length} caracteres`;
       document.getElementById('resultado-link').classList.remove('hidden');
       atualizarWhatsappHref(payload.a, finalUrl);
+
+      if (finalUrl.length > 1800) {
+        avisoLongoEl.classList.remove('hidden');
+      } else {
+        avisoLongoEl.classList.add('hidden');
+      }
+
+      // Passo 6: Tenta encurtar automaticamente ao gerar (quando online em http/https)
+      if (finalUrl.startsWith('http')) {
+        const origHtml = btnGerar.innerHTML;
+        btnGerar.disabled = true;
+        btnGerar.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Gerando link curto...`;
+        try {
+          const resp = await fetch(`https://is.gd/create.php?format=json&url=${encodeURIComponent(finalUrl)}`);
+          const data = await resp.json();
+          if (data.shorturl) {
+            inputEl.value = data.shorturl;
+            infoEl.textContent = `${data.shorturl.length} caracteres (Link Curto)`;
+            avisoLongoEl.classList.add('hidden');
+            atualizarWhatsappHref(payload.a, data.shorturl);
+          }
+        } catch (e) {
+          // Mantém o link compacto padrão como fallback
+        } finally {
+          btnGerar.disabled = false;
+          btnGerar.innerHTML = origHtml;
+        }
+      }
     }
 
     async function encurtarUrlExterna() {
@@ -1310,6 +1739,7 @@
         if (data.shorturl) {
           inputEl.value = data.shorturl;
           document.getElementById('link-tamanho-info').textContent = `${data.shorturl.length} caracteres (Mini URL)`;
+          document.getElementById('link-aviso-longo').classList.add('hidden');
           atualizarWhatsappHref(treinoAtualData.a, data.shorturl);
         } else {
           alert('Não foi possível encurtar agora (tente desmarcar a foto no link).');
@@ -1355,13 +1785,118 @@
       alert('Link copiado! Agora é só colar e enviar para o aluno.');
     }
 
-    // ==================== LÓGICA DO ALUNO ====================
+    // ==================== LÓGICA DO ALUNO (INCLUINDO CRONÔMETRO DE TREINO, CHECK-IN, CARGA E PROGRESSO) ====================
+    function getFichaStorageId() {
+      const base = (treinoAtualData ? `${treinoAtualData.a}_${treinoAtualData.p}` : 'local').replace(/\s+/g, '_');
+      return `${base}_${(treinoToken || 'local').slice(0, 16)}`;
+    }
+
+    // Passo 11: Cronômetro de Duração do Treino
+    let workoutSeconds = 0;
+    let workoutRunning = false;
+    let workoutInterval = null;
+
+    function formatarDuracaoTreino(seg) {
+      const h = String(Math.floor(seg / 3600)).padStart(2, '0');
+      const m = String(Math.floor((seg % 3600) / 60)).padStart(2, '0');
+      const s = String(seg % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function toggleCronometroTreino() {
+      const btn = document.getElementById('btn-workout-toggle');
+      if (workoutRunning) {
+        clearInterval(workoutInterval);
+        workoutRunning = false;
+        btn.innerHTML = `<i class="fa-solid fa-play mr-1"></i>Continuar`;
+        btn.className = "bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition";
+      } else {
+        workoutRunning = true;
+        btn.innerHTML = `<i class="fa-solid fa-pause mr-1"></i>Pausar`;
+        btn.className = "bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition";
+        workoutInterval = setInterval(() => {
+          workoutSeconds++;
+          document.getElementById('workout-duration-display').textContent = formatarDuracaoTreino(workoutSeconds);
+        }, 1000);
+      }
+    }
+
+    function zerarCronometroTreino() {
+      clearInterval(workoutInterval);
+      workoutRunning = false;
+      workoutSeconds = 0;
+      document.getElementById('workout-duration-display').textContent = "00:00:00";
+      const btn = document.getElementById('btn-workout-toggle');
+      btn.innerHTML = `<i class="fa-solid fa-play mr-1"></i>Iniciar`;
+      btn.className = "bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition";
+    }
+
+    // Passo 12: Check-in Simples de Frequência Semanal
+    function getWeekKey() {
+      const now = new Date();
+      const day = now.getDay();
+      const diffToMonday = now.getDate() - day + (day === 0 ? -6 : 1);
+      const monday = new Date(now.setDate(diffToMonday));
+      return monday.toISOString().slice(0, 10);
+    }
+
+    function getCheckinStorageKey() {
+      return `checkin_${getFichaStorageId()}_${getWeekKey()}`;
+    }
+
+    function renderizarCheckinSemanal() {
+      const salvos = JSON.parse(localStorage.getItem(getCheckinStorageKey()) || '{}');
+      const hojeStr = DIAS_MAP_JS[new Date().getDay()];
+      const bar = document.getElementById('checkin-dias-bar');
+      bar.innerHTML = '';
+
+      let total = 0;
+      DIAS_SEMANA.forEach(dia => {
+        const marcado = !!salvos[dia];
+        if (marcado) total++;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `flex-1 py-1 rounded-lg text-[10px] font-extrabold border transition ${
+          marcado
+            ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+            : dia === hojeStr
+              ? 'bg-slate-800 text-emerald-400 border-emerald-500/40'
+              : 'bg-slate-900 text-slate-500 border-slate-800'
+        }`;
+        chip.textContent = dia[0];
+        chip.title = `Marcar/Desmarcar ${dia}`;
+        chip.onclick = () => {
+          salvos[dia] = !salvos[dia];
+          localStorage.setItem(getCheckinStorageKey(), JSON.stringify(salvos));
+          renderizarCheckinSemanal();
+        };
+        bar.appendChild(chip);
+      });
+
+      document.getElementById('checkin-count-label').textContent = `${total} dia(s) na semana`;
+      const btnHoje = document.getElementById('btn-checkin-hoje');
+      if (salvos[hojeStr]) {
+        btnHoje.innerHTML = `<i class="fa-solid fa-check mr-1"></i>Presente Hoje`;
+        btnHoje.className = "bg-emerald-500 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-xl transition";
+      } else {
+        btnHoje.innerHTML = `<i class="fa-solid fa-calendar-check mr-1"></i>Check-in Hoje`;
+        btnHoje.className = "bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-extrabold text-xs px-3 py-1.5 rounded-xl transition";
+      }
+    }
+
+    function toggleCheckinHoje(forcarTrue = false) {
+      const hojeStr = DIAS_MAP_JS[new Date().getDay()];
+      const salvos = JSON.parse(localStorage.getItem(getCheckinStorageKey()) || '{}');
+      salvos[hojeStr] = forcarTrue ? true : !salvos[hojeStr];
+      localStorage.setItem(getCheckinStorageKey(), JSON.stringify(salvos));
+      renderizarCheckinSemanal();
+    }
+
     function iniciarModoAluno(data) {
       document.getElementById('student-view').classList.remove('hidden');
       document.getElementById('view-aluno').textContent = data.a || 'Aluno';
       document.getElementById('view-personal').textContent = data.p || 'Treino Personalizado';
 
-      // Foto do personal (vinda do link ou do perfil ativo no aparelho)
       const fotoUrl = data.pf || (perfilAtivo ? perfilAtivo.foto : '') || '';
       const avatarEl = document.getElementById('student-personal-avatar');
       const iconEl = document.getElementById('student-personal-icon');
@@ -1390,7 +1925,8 @@
         obsEl.classList.add('hidden');
       }
 
-      // Seleciona automaticamente o treino correspondente ao dia da semana de hoje
+      renderizarCheckinSemanal();
+
       const hojeStr = DIAS_MAP_JS[new Date().getDay()];
       const idxHoje = data.div.findIndex(d => Array.isArray(d.dias) && d.dias.includes(hojeStr));
       abaAtiva = idxHoje >= 0 ? idxHoje : 0;
@@ -1431,24 +1967,62 @@
       });
     }
 
+    function atualizarBarraProgresso(divIdx, totalEx, concluidosCount) {
+      const pct = totalEx > 0 ? Math.round((concluidosCount / totalEx) * 100) : 0;
+      document.getElementById('progress-text').textContent = `${concluidosCount} de ${totalEx} concluídos • ${pct}%`;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+      const cardConcluido = document.getElementById('treino-concluido-card');
+      if (totalEx > 0 && concluidosCount === totalEx) {
+        cardConcluido.classList.remove('hidden');
+        const tempoTxt = workoutSeconds > 0 ? ` em ${formatarDuracaoTreino(workoutSeconds)}` : '';
+        document.getElementById('treino-concluido-resumo').textContent = `Você finalizou ${totalEx} exercício(s)${tempoTxt}. Presença marcada hoje!`;
+        toggleCheckinHoje(true);
+      } else {
+        cardConcluido.classList.add('hidden');
+      }
+    }
+
+    function salvarCargaExercicio(divIdx, exIdx, valor) {
+      const keyPrefix = (treinoToken || 'local').slice(0, 20);
+      const loadKey = `load_${keyPrefix}_${divIdx}`;
+      const cargas = JSON.parse(localStorage.getItem(loadKey) || '{}');
+      cargas[exIdx] = valor;
+      localStorage.setItem(loadKey, JSON.stringify(cargas));
+    }
+
     function renderizarExercicios(divIdx) {
       pararAnimacaoAtiva();
+      const divObj = treinoAtualData.div[divIdx];
+      const divObsEl = document.getElementById('view-div-obs');
+      if (divObj.od) {
+        divObsEl.classList.remove('hidden');
+        divObsEl.innerHTML = `<i class="fa-solid fa-fire text-amber-400 mr-1.5"></i><strong>Orientações do dia:</strong> ${divObj.od}`;
+      } else {
+        divObsEl.classList.add('hidden');
+      }
+
       const container = document.getElementById('view-exercicios');
       container.innerHTML = '';
-      const lista = treinoAtualData.div[divIdx].e;
+      const lista = divObj.e;
       const keyPrefix = (treinoToken || 'local').slice(0, 20);
       const storageKey = `check_${keyPrefix}_${divIdx}`;
+      const loadKey = `load_${keyPrefix}_${divIdx}`;
       const salvos = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      const cargasSalvas = JSON.parse(localStorage.getItem(loadKey) || '{}');
+
+      let concluidosCount = 0;
 
       lista.forEach((ex, exIdx) => {
         const feito = !!salvos[exIdx];
+        if (feito) concluidosCount++;
+        const cargaAtual = cargasSalvas[exIdx] || '';
         const dbEx = ex.i ? EXERCICIOS_DB.find(item => item.id === ex.i) : null;
         const cardKey = `${divIdx}_${exIdx}`;
 
         const card = document.createElement('div');
-        card.className = `glass rounded-2xl p-4 sm:p-5 transition border ${feito ? 'border-emerald-500/40 opacity-65' : 'border-slate-700/80'}`;
+        card.className = `glass rounded-2xl p-4 sm:p-5 transition border ${feito ? 'border-emerald-500/40 opacity-70' : 'border-slate-700/80'}`;
 
-        // Observação / Link externo
         let obsHtml = '';
         if (ex.o) {
           const urlRegex = /(https?:\/\/[^\s]+)/g;
@@ -1456,7 +2030,6 @@
           obsHtml = `<div class="mt-3 text-xs text-slate-300 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2"><i class="fa-solid fa-circle-info text-emerald-400 mr-1.5"></i>${textoFormatado}</div>`;
         }
 
-        // Imagem grande direto no card, PAUSADA por padrão, com botão Play / Pausar para economizar dados!
         const animInlineHtml = dbEx ? `
           <div class="mt-3.5 bg-white rounded-2xl overflow-hidden border border-slate-700/60 shadow-inner">
             <div onclick="toggleAnimacaoCard('${cardKey}', '${dbEx.folder}')" class="relative flex items-center justify-center p-2 bg-white cursor-pointer select-none">
@@ -1485,10 +2058,14 @@
             <input type="checkbox" ${feito ? 'checked' : ''} onchange="toggleCheck(${divIdx}, ${exIdx}, this.checked)" class="mt-1 w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0">
             <div class="flex-1 min-w-0">
               <h3 class="font-extrabold text-base sm:text-lg ${feito ? 'line-through text-slate-400' : 'text-white'}">${ex.n}</h3>
-              <div class="flex flex-wrap gap-1.5 mt-2 text-xs font-semibold">
+              <div class="flex flex-wrap items-center gap-1.5 mt-2 text-xs font-semibold">
                 ${ex.s ? `<span class="bg-slate-800 text-emerald-400 px-2.5 py-1 rounded-lg">Séries: ${ex.s}</span>` : ''}
                 ${ex.r ? `<span class="bg-slate-800 text-sky-400 px-2.5 py-1 rounded-lg">Reps: ${ex.r}</span>` : ''}
                 ${ex.d ? `<span class="bg-slate-800 text-amber-400 px-2.5 py-1 rounded-lg">Descanso: ${ex.d}</span>` : ''}
+                <div class="flex items-center bg-slate-950/90 border border-slate-700 rounded-lg px-2 py-0.5">
+                  <i class="fa-solid fa-weight-hanging text-slate-400 text-[10px] mr-1.5"></i>
+                  <input type="text" value="${cargaAtual}" oninput="salvarCargaExercicio(${divIdx}, ${exIdx}, this.value)" placeholder="Carga (kg)" class="w-20 bg-transparent text-xs text-white focus:outline-none">
+                </div>
               </div>
             </div>
           </div>
@@ -1497,6 +2074,8 @@
         `;
         container.appendChild(card);
       });
+
+      atualizarBarraProgresso(divIdx, lista.length, concluidosCount);
     }
 
     function toggleCheck(divIdx, exIdx, checked) {
@@ -1515,25 +2094,79 @@
       renderizarExercicios(abaAtiva);
     }
 
-    // ==================== CRONÔMETRO ====================
+    // ==================== CRONÔMETRO DE DESCANSO COM AJUSTE FINO E ALERTA SONORO ====================
     let timerInterval = null;
-    function iniciarTimer(segundos) {
+    let timerRestante = 60;
+    let timerPausado = false;
+
+    function tocarAlertaFimDescanso() {
+      try {
+        if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function rodarIntervaloTimer() {
       clearInterval(timerInterval);
-      let restante = segundos;
-      atualizarDisplayTimer(restante);
+      timerPausado = false;
+      document.getElementById('btn-timer-pause').innerHTML = `<i class="fa-solid fa-pause"></i>`;
       timerInterval = setInterval(() => {
-        restante--;
-        atualizarDisplayTimer(restante);
-        if (restante <= 0) {
+        timerRestante--;
+        atualizarDisplayTimer(timerRestante);
+        if (timerRestante <= 0) {
           clearInterval(timerInterval);
+          timerInterval = null;
           document.getElementById('timer-display').textContent = 'BORA! 💪';
+          tocarAlertaFimDescanso();
         }
       }, 1000);
     }
 
+    function iniciarTimer(segundos) {
+      timerRestante = segundos;
+      atualizarDisplayTimer(timerRestante);
+      rodarIntervaloTimer();
+    }
+
+    function ajustarTimer(delta) {
+      timerRestante = Math.max(5, timerRestante + delta);
+      atualizarDisplayTimer(timerRestante);
+      if (!timerInterval && !timerPausado) {
+        rodarIntervaloTimer();
+      }
+    }
+
+    function togglePausarTimer() {
+      if (timerRestante <= 0) return;
+      const btn = document.getElementById('btn-timer-pause');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerPausado = true;
+        btn.innerHTML = `<i class="fa-solid fa-play"></i>`;
+      } else {
+        rodarIntervaloTimer();
+      }
+    }
+
     function pararTimer() {
       clearInterval(timerInterval);
+      timerInterval = null;
+      timerPausado = false;
+      timerRestante = 0;
       document.getElementById('timer-display').textContent = '00:00';
+      document.getElementById('btn-timer-pause').innerHTML = `<i class="fa-solid fa-pause"></i>`;
     }
 
     function atualizarDisplayTimer(seg) {
