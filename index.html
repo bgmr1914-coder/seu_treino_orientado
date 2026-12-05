@@ -1388,10 +1388,23 @@
     }
 
     function decodePayloadUltraCurto(token) {
-      const raw = LZString.decompressFromEncodedURIComponent(token);
-      if (!raw) throw new Error("Token inválido");
+      if (!token || typeof token !== "string") return null;
+      const limpo = token.replace(/\s+/g, "").trim();
+      if (!limpo) return null;
+
+      let decodificado = limpo;
+      try {
+        decodificado = decodeURIComponent(limpo);
+      } catch (e) {
+        decodificado = limpo;
+      }
+
+      const raw = LZString.decompressFromEncodedURIComponent(decodificado);
+      if (!raw) return null;
 
       const partes = raw.split("\x01");
+      if (!partes || partes.length < 6) return null;
+
       let fotoFinal = "";
       if (partes[2]) {
         const [tipo, b64] = partes[2].split(":");
@@ -1438,14 +1451,25 @@
     let treinoAtualData = null;
     let abaAtiva = 0;
 
+    function limparValorToken(valor) {
+      if (!valor || typeof valor !== "string") return null;
+      const limpo = valor.replace(/\s+/g, "").trim();
+      return limpo ? limpo : null;
+    }
+
     function extrairTokenDaURL() {
       const searchParams = new URLSearchParams(window.location.search);
-      if (searchParams.get('t')) return searchParams.get('t');
+      const qToken = limparValorToken(searchParams.get('t'));
+      if (qToken) return qToken;
 
       const hash = window.location.hash.replace(/^#/, '');
-      if (hash.startsWith('t=')) return hash.slice(2);
+      if (hash.startsWith('t=')) {
+        const hToken = limparValorToken(hash.slice(2));
+        if (hToken) return hToken;
+      }
       const hashParams = new URLSearchParams(hash);
-      if (hashParams.get('t')) return hashParams.get('t');
+      const hpToken = limparValorToken(hashParams.get('t'));
+      if (hpToken) return hpToken;
 
       return null;
     }
@@ -1453,10 +1477,10 @@
     treinoToken = extrairTokenDaURL();
 
     if (treinoToken) {
-      try {
-        treinoAtualData = decodePayloadUltraCurto(treinoToken);
+      treinoAtualData = decodePayloadUltraCurto(treinoToken);
+      if (treinoAtualData) {
         iniciarModoAluno(treinoAtualData);
-      } catch (e) {
+      } else {
         alert("Link de treino inválido.");
         mostrarTelaLogin();
       }
@@ -1669,9 +1693,9 @@
       document.getElementById('btn-whatsapp').href = `https://wa.me/?text=${msgWhats}`;
     }
 
-    async function gerarLink() {
+    async function gerarLink(silent = false) {
       const payload = montarPayloadAtual();
-      if (!payload) return;
+      if (!payload) return null;
 
       const encoded = encodePayloadUltraCurto(payload);
       treinoToken = encoded;
@@ -1697,7 +1721,7 @@
         avisoLongoEl.classList.add('hidden');
       }
 
-      if (finalUrl.startsWith('http')) {
+      if (!silent && finalUrl.startsWith('http')) {
         const origHtml = btnGerar.innerHTML;
         btnGerar.disabled = true;
         btnGerar.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Gerando link curto...`;
@@ -1717,6 +1741,8 @@
           btnGerar.innerHTML = origHtml;
         }
       }
+
+      return inputEl.value;
     }
 
     async function encurtarUrlExterna() {
@@ -1758,6 +1784,12 @@
       treinoAtualData = payload;
       abaAtiva = 0;
 
+      try {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', `#t=${treinoToken}`);
+        }
+      } catch (e) {}
+
       document.getElementById('builder-view').classList.add('hidden');
       document.getElementById('preview-bar').classList.remove('hidden');
       iniciarModoAluno(treinoAtualData);
@@ -1772,12 +1804,19 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function copiarLink() {
+    async function copiarLink() {
       const input = document.getElementById('link-gerado');
+      let valor = (input.value || '').trim();
+      if (!valor) {
+        const gerado = await gerarLink(true);
+        if (!gerado) return;
+        valor = gerado.trim();
+      }
+      input.value = valor;
       input.select();
       input.setSelectionRange(0, 99999);
       if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(input.value);
+        await navigator.clipboard.writeText(valor);
       } else {
         document.execCommand('copy');
       }
