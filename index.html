@@ -2024,7 +2024,19 @@
       }
     }
 
-    function salvarCargaExercicio(divIdx, exIdx, exNome, valor) {
+    function atualizarBadgeAnterior(divIdx, exIdx, valor) {
+      const badgeEl = document.getElementById(`prev-load-${divIdx}_${exIdx}`);
+      if (!badgeEl) return;
+      const limpo = (valor || '').toString().trim();
+      if (limpo !== '') {
+        badgeEl.textContent = `Anterior: ${limpo} kg`;
+        badgeEl.classList.remove('hidden');
+      } else {
+        badgeEl.classList.add('hidden');
+      }
+    }
+
+    function salvarCargaExercicio(divIdx, exIdx, exNome, valor, atualizarAnteriorAgora = false) {
       const { atualKey, anteriorKey } = getLoadStorageKeys(divIdx);
       const cargasAtuais = JSON.parse(localStorage.getItem(atualKey) || '{}');
       const cargasAnteriores = JSON.parse(localStorage.getItem(anteriorKey) || '{}');
@@ -2034,15 +2046,11 @@
       cargasAtuais[k] = valor;
       localStorage.setItem(atualKey, JSON.stringify(cargasAtuais));
 
-      // Se ainda não havia carga anterior registrada para este exercício, já define como anterior ao digitar
-      if (limpo !== '' && !cargasAnteriores[k]) {
+      // Atualiza o badge "Anterior" ao concluir a digitação (onchange) ou se ainda não havia valor salvo
+      if ((atualizarAnteriorAgora || !cargasAnteriores[k]) && limpo !== '') {
         cargasAnteriores[k] = limpo;
         localStorage.setItem(anteriorKey, JSON.stringify(cargasAnteriores));
-        const badgeEl = document.getElementById(`prev-load-${divIdx}_${exIdx}`);
-        if (badgeEl) {
-          badgeEl.textContent = `Anterior: ${limpo} kg`;
-          badgeEl.classList.remove('hidden');
-        }
+        atualizarBadgeAnterior(divIdx, exIdx, limpo);
       }
     }
 
@@ -2124,7 +2132,7 @@
                 ${ex.d ? `<span class="bg-slate-800 text-amber-400 px-2.5 py-1 rounded-lg">Descanso: ${ex.d}</span>` : ''}
                 <div class="flex items-center bg-slate-950/90 border border-slate-700 rounded-lg px-2 py-0.5">
                   <i class="fa-solid fa-weight-hanging text-slate-400 text-[10px] mr-1.5"></i>
-                  <input type="text" inputmode="decimal" value="${cargaAtual}" oninput="salvarCargaExercicio(${divIdx}, ${exIdx}, '${nomeEscapado}', this.value)" placeholder="Carga (kg)" class="w-20 bg-transparent text-xs text-white focus:outline-none">
+                  <input type="text" inputmode="decimal" value="${cargaAtual}" oninput="salvarCargaExercicio(${divIdx}, ${exIdx}, '${nomeEscapado}', this.value, false)" onchange="salvarCargaExercicio(${divIdx}, ${exIdx}, '${nomeEscapado}', this.value, true)" placeholder="Carga (kg)" class="w-20 bg-transparent text-xs text-white focus:outline-none">
                 </div>
                 <span id="prev-load-${divIdx}_${exIdx}" class="${cargaAnterior ? '' : 'hidden '}bg-purple-500/15 text-purple-300 border border-purple-500/30 px-2.5 py-1 rounded-lg">
                   Anterior: ${cargaAnterior} kg
