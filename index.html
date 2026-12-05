@@ -9,17 +9,64 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
-    .glass { background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.08); }
+    .glass { background: rgba(30, 41, 59, 0.88); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.08); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="min-h-screen pb-24">
 
+  <!-- ==================== 1. TELA DE ACESSO DO PERSONAL ==================== -->
+  <div id="login-view" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="glass w-full max-w-md rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl">
+      <div class="text-center mb-6">
+        <div class="w-20 h-20 rounded-2xl bg-emerald-500/15 border-2 border-emerald-500/40 mx-auto flex items-center justify-center overflow-hidden mb-3 shadow-lg">
+          <img id="login-avatar" src="" alt="Personal" class="hidden w-full h-full object-cover">
+          <i id="login-icon" class="fa-solid fa-dumbbell text-emerald-400 text-3xl"></i>
+        </div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">Área Restrita</span>
+        <h1 class="text-2xl font-extrabold text-white mt-0.5">Acesso do Personal</h1>
+        <p class="text-xs text-slate-400 mt-1">Entre para montar e enviar fichas de treino aos seus alunos</p>
+      </div>
+
+      <form onsubmit="fazerLoginPersonal(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-300 font-semibold mb-1.5">PIN / Código de Acesso</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+            <input id="login-pin" type="password" inputmode="numeric" placeholder="Digite seu PIN (padrão: 1234)" class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <p id="login-erro" class="hidden text-xs text-red-400 mt-1.5"><i class="fa-solid fa-circle-exclamation mr-1"></i>PIN incorreto. Tente novamente.</p>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+          <input id="login-lembrar" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded">
+          Manter conectado neste aparelho
+        </label>
+
+        <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3.5 rounded-xl transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i> Entrar no Painel
+        </button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-slate-800 text-center">
+        <button type="button" onclick="toggleAlterarPin()" class="text-xs text-slate-400 hover:text-emerald-400 transition">
+          <i class="fa-solid fa-key mr-1"></i> Alterar PIN de acesso
+        </button>
+        <div id="box-alterar-pin" class="hidden mt-3 bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2 text-left">
+          <input id="pin-atual" type="password" inputmode="numeric" placeholder="PIN atual (padrão: 1234)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+          <input id="pin-novo" type="password" inputmode="numeric" placeholder="Novo PIN" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+          <button type="button" onclick="salvarNovoPin()" class="w-full bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold py-2 rounded-lg text-xs">
+            Salvar Novo PIN
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL / BIBLIOTECA DE EXERCÍCIOS ==================== -->
   <div id="library-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-2xl rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-      <!-- Topo Modal -->
       <div class="p-4 border-b border-slate-800 flex items-center justify-between">
         <div>
           <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Banco de Exercícios com Animação</span>
@@ -30,7 +77,6 @@
         </button>
       </div>
 
-      <!-- Busca e Filtros -->
       <div class="p-4 space-y-3 bg-slate-900/95 border-b border-slate-800">
         <div class="relative">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
@@ -39,39 +85,14 @@
         <div id="lib-filters" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
       </div>
 
-      <!-- Lista de Exercícios da Base -->
       <div id="lib-list" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
     </div>
   </div>
 
-  <!-- ==================== MODAL DEMONSTRAÇÃO DE EXECUÇÃO (ALUNO & PERSONAL) ==================== -->
-  <div id="demo-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) fecharDemo()">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-2xl overflow-hidden shadow-2xl">
-      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
-        <div>
-          <span id="demo-musculo" class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Grupo Muscular</span>
-          <h3 id="demo-titulo" class="text-lg font-extrabold text-white">Nome do Exercício</h3>
-        </div>
-        <button onclick="fecharDemo()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="bg-white flex items-center justify-center p-4 relative min-h-[260px]">
-        <img id="demo-img" src="" alt="Execução do exercício" class="max-h-64 object-contain rounded-lg">
-        <span class="absolute bottom-2 right-2 bg-slate-900/80 text-white text-[10px] px-2 py-0.5 rounded-full font-semibold">
-          <i class="fa-solid fa-repeat mr-1 text-emerald-400"></i> Demonstração em Loop
-        </span>
-      </div>
-      <div class="p-4 bg-slate-900">
-        <p id="demo-dica" class="text-xs text-slate-300 leading-relaxed"></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODO PERSONAL (CRIADOR) ==================== -->
+  <!-- ==================== 2. MODO PERSONAL (CRIADOR) ==================== -->
   <div id="builder-view" class="hidden max-w-3xl mx-auto p-4 sm:p-6">
     <!-- Cabeçalho do Personal com Foto -->
-    <header class="glass rounded-2xl p-4 sm:p-5 mb-6 flex items-center justify-between gap-4 border border-slate-700/80">
+    <header class="glass rounded-2xl p-4 sm:p-5 mb-6 flex items-center justify-between gap-3 border border-slate-700/80">
       <div class="flex items-center gap-3.5 min-w-0">
         <label for="personal-foto-input" class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-800 border-2 border-dashed border-emerald-500/60 hover:border-emerald-400 flex items-center justify-center overflow-hidden cursor-pointer shrink-0 group transition" title="Toque para escolher sua foto">
           <img id="builder-personal-avatar" src="" alt="Foto do Personal" class="hidden w-full h-full object-cover">
@@ -87,10 +108,10 @@
 
         <div class="min-w-0">
           <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Painel do Treinador</span>
-          <h1 id="builder-personal-titulo" class="text-xl sm:text-2xl font-extrabold text-white truncate">Montar Ficha de Treino</h1>
+          <h1 id="builder-personal-titulo" class="text-lg sm:text-2xl font-extrabold text-white truncate">Montar Ficha de Treino</h1>
           <div class="flex flex-wrap items-center gap-2 mt-1">
             <label for="personal-foto-input" class="text-[11px] text-emerald-400 hover:underline cursor-pointer font-semibold">
-              <i class="fa-solid fa-image mr-1"></i>Alterar foto
+              <i class="fa-solid fa-image mr-1"></i>Foto
             </label>
             <button id="btn-remover-foto" type="button" onclick="removerFotoPersonal()" class="hidden text-[11px] text-red-400 hover:underline">
               • Remover
@@ -99,18 +120,15 @@
         </div>
       </div>
 
-      <button onclick="carregarExemplo()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl border border-slate-700 transition shrink-0">
-        <i class="fa-solid fa-wand-magic-sparkles mr-1 text-emerald-400"></i> Exemplo
-      </button>
-    </header>
-
-    <!-- Aviso se aberto como arquivo local -->
-    <div id="local-warning" class="hidden bg-amber-500/15 border border-amber-500/40 rounded-2xl p-3.5 mb-5 text-xs text-amber-200 flex items-start gap-2.5">
-      <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-0.5 text-sm"></i>
-      <div>
-        <strong>Modo de Teste Local:</strong> Você abriu o arquivo direto do aparelho. Para testar a tela do aluno aqui mesmo, clique em <b>"Gerar Link"</b> e depois em <b>"Ver como Aluno"</b>. Para enviar pelo WhatsApp para outras pessoas, suba este arquivo gratuitamente no <b>tiiny.host</b> ou <b>app.netlify.com/drop</b>.
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="carregarExemplo()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl border border-slate-700 transition" title="Preencher exemplo">
+          <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i> <span class="hidden sm:inline ml-1">Exemplo</span>
+        </button>
+        <button onclick="sairPersonal()" class="text-xs bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 px-3 py-2 rounded-xl border border-slate-700 transition" title="Sair / Bloquear">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
       </div>
-    </div>
+    </header>
 
     <!-- Dados Gerais -->
     <div class="glass rounded-2xl p-5 mb-6 space-y-4">
@@ -129,27 +147,38 @@
           <input id="treino-objetivo" type="text" placeholder="Ex: Hipertrofia / Recomposição" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Validade / Observação Geral</label>
+          <label class="block text-xs text-slate-400 mb-1">Observação Geral</label>
           <input id="treino-obs" type="text" placeholder="Ex: Troca em 6 semanas • Cadência controlada" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
         </div>
       </div>
+
+      <!-- Controle da foto no link para mantê-lo curto -->
+      <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-xs">
+        <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
+          <input id="incluir-foto-link" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded">
+          Incluir minha foto no link do aluno <span class="text-slate-500">(desmarque para link ultra curto)</span>
+        </label>
+      </div>
     </div>
 
-    <!-- Divisões de Treino (A, B, C...) -->
+    <!-- Divisões de Treino por Dia da Semana -->
     <div id="divisoes-container" class="space-y-6"></div>
 
     <button onclick="adicionarDivisao()" class="w-full mt-4 py-3 rounded-xl border-2 border-dashed border-slate-700 hover:border-emerald-500 text-slate-300 hover:text-emerald-400 font-semibold text-sm transition flex items-center justify-center gap-2">
-      <i class="fa-solid fa-plus"></i> Adicionar Nova Divisão (Treino B, C...)
+      <i class="fa-solid fa-plus"></i> Adicionar Novo Dia / Divisão de Treino
     </button>
 
     <!-- Gerar Link -->
     <div class="glass rounded-2xl p-5 mt-8 border-emerald-500/30">
       <button onclick="gerarLink()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-3.5 rounded-xl transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
-        <i class="fa-solid fa-link"></i> Gerar Link do Treino para o Aluno
+        <i class="fa-solid fa-link"></i> Gerar Link Curto para o Aluno
       </button>
 
       <div id="resultado-link" class="hidden mt-4 space-y-3">
-        <label class="block text-xs text-emerald-400 font-semibold">Link gerado! Escolha uma ação:</label>
+        <div class="flex items-center justify-between">
+          <label class="block text-xs text-emerald-400 font-semibold">Link pronto! Envie para o aluno:</label>
+          <span id="link-tamanho-info" class="text-[11px] text-slate-400"></span>
+        </div>
         <div class="flex gap-2">
           <input id="link-gerado" type="text" readonly class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-300">
           <button onclick="copiarLink()" class="bg-slate-800 hover:bg-slate-700 px-4 rounded-xl text-sm font-semibold whitespace-nowrap transition">
@@ -168,9 +197,9 @@
     </div>
   </div>
 
-  <!-- ==================== MODO ALUNO (VISUALIZADOR) ==================== -->
+  <!-- ==================== 3. MODO ALUNO (VISUALIZADOR) ==================== -->
   <div id="student-view" class="hidden max-w-xl mx-auto p-4">
-    <!-- Barra de retorno (aparece quando o personal está testando) -->
+    <!-- Barra de retorno quando o personal está visualizando -->
     <div id="preview-bar" class="hidden mb-3 bg-sky-500/15 border border-sky-500/40 rounded-xl px-3.5 py-2 flex items-center justify-between text-xs">
       <span class="text-sky-300 font-medium"><i class="fa-solid fa-eye mr-1"></i> Visualizando ficha como aluno</span>
       <button onclick="voltarParaEditor()" class="bg-sky-500 text-slate-950 font-extrabold px-3 py-1 rounded-lg">
@@ -182,7 +211,7 @@
     <div class="glass rounded-2xl p-5 mb-5 relative overflow-hidden">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3.5 min-w-0">
-          <div id="student-personal-avatar-wrap" class="w-16 h-16 rounded-2xl bg-emerald-500/20 border-2 border-emerald-500/50 flex items-center justify-center overflow-hidden shrink-0 shadow-lg">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border-2 border-emerald-500/50 flex items-center justify-center overflow-hidden shrink-0 shadow-lg">
             <img id="student-personal-avatar" src="" alt="Personal Trainer" class="hidden w-full h-full object-cover">
             <i id="student-personal-icon" class="fa-solid fa-user-tie text-emerald-400 text-2xl"></i>
           </div>
@@ -203,11 +232,11 @@
       </div>
     </div>
 
-    <!-- Abas de Divisão (Treino A, B, C...) -->
+    <!-- Abas por Dia da Semana / Divisão -->
     <div id="view-tabs" class="flex gap-2 overflow-x-auto pb-2 mb-4 no-scrollbar"></div>
 
-    <!-- Lista de Exercícios -->
-    <div id="view-exercicios" class="space-y-3"></div>
+    <!-- Lista de Exercícios (com animação grande direto no card) -->
+    <div id="view-exercicios" class="space-y-4"></div>
 
     <!-- Cronômetro Flutuante -->
     <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md glass rounded-2xl p-3 shadow-2xl border border-slate-700 flex items-center justify-between z-40">
@@ -232,9 +261,81 @@
   </div>
 
   <script>
-    // ==================== PERFIL & FOTO DO PERSONAL (SALVO NO APARELHO E COMPACTADO PARA URL) ====================
+    // ==================== CONTROLE DE ACESSO DO PERSONAL ====================
+    const STORAGE_PIN_KEY = "personal_access_pin";
+    const STORAGE_AUTH_KEY = "personal_authenticated";
     const STORAGE_FOTO_KEY = "personal_avatar_base64";
     const STORAGE_NOME_KEY = "personal_nome_salvo";
+
+    function getPinSalvo() {
+      return localStorage.getItem(STORAGE_PIN_KEY) || "1234";
+    }
+
+    function fazerLoginPersonal(event) {
+      event.preventDefault();
+      const digitado = document.getElementById('login-pin').value.trim();
+      const erroEl = document.getElementById('login-erro');
+
+      if (digitado === getPinSalvo()) {
+        erroEl.classList.add('hidden');
+        if (document.getElementById('login-lembrar').checked) {
+          localStorage.setItem(STORAGE_AUTH_KEY, "1");
+        } else {
+          sessionStorage.setItem(STORAGE_AUTH_KEY, "1");
+        }
+        document.getElementById('login-view').classList.add('hidden');
+        iniciarModoPersonal();
+      } else {
+        erroEl.classList.remove('hidden');
+      }
+    }
+
+    function sairPersonal() {
+      localStorage.removeItem(STORAGE_AUTH_KEY);
+      sessionStorage.removeItem(STORAGE_AUTH_KEY);
+      document.getElementById('builder-view').classList.add('hidden');
+      document.getElementById('login-pin').value = '';
+      mostrarTelaLogin();
+    }
+
+    function toggleAlterarPin() {
+      document.getElementById('box-alterar-pin').classList.toggle('hidden');
+    }
+
+    function salvarNovoPin() {
+      const atual = document.getElementById('pin-atual').value.trim();
+      const novo = document.getElementById('pin-novo').value.trim();
+      if (atual !== getPinSalvo()) {
+        alert("PIN atual incorreto.");
+        return;
+      }
+      if (novo.length < 4) {
+        alert("O novo PIN deve ter pelo menos 4 dígitos.");
+        return;
+      }
+      localStorage.setItem(STORAGE_PIN_KEY, novo);
+      document.getElementById('pin-atual').value = '';
+      document.getElementById('pin-novo').value = '';
+      document.getElementById('box-alterar-pin').classList.add('hidden');
+      alert("PIN alterado com sucesso!");
+    }
+
+    function mostrarTelaLogin() {
+      const foto = localStorage.getItem(STORAGE_FOTO_KEY);
+      const avatar = document.getElementById('login-avatar');
+      const icon = document.getElementById('login-icon');
+      if (foto) {
+        avatar.src = foto;
+        avatar.classList.remove('hidden');
+        icon.classList.add('hidden');
+      } else {
+        avatar.classList.add('hidden');
+        icon.classList.remove('hidden');
+      }
+      document.getElementById('login-view').classList.remove('hidden');
+    }
+
+    // ==================== PERFIL & FOTO DO PERSONAL ====================
     let personalFotoBase64 = localStorage.getItem(STORAGE_FOTO_KEY) || "";
 
     function processarFotoPersonal(event) {
@@ -245,20 +346,19 @@
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          // Redimensiona para avatar quadrado 140x140 JPEG leve (~3KB) para caber no link sem pesar
+          // Avatar compacto 96x96 WebP/JPEG (~1.5KB) para link curto
           const canvas = document.createElement('canvas');
-          const size = 140;
+          const size = 96;
           canvas.width = size;
           canvas.height = size;
           const ctx = canvas.getContext('2d');
 
-          // Recorte centralizado (cover)
           const minSide = Math.min(img.width, img.height);
           const sx = (img.width - minSide) / 2;
           const sy = (img.height - minSide) / 2;
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
 
-          personalFotoBase64 = canvas.toDataURL('image/jpeg', 0.72);
+          personalFotoBase64 = canvas.toDataURL('image/jpeg', 0.62);
           localStorage.setItem(STORAGE_FOTO_KEY, personalFotoBase64);
           atualizarPerfilPersonalUI();
         };
@@ -277,14 +377,10 @@
     function atualizarPerfilPersonalUI() {
       const nomeInput = document.getElementById('personal-nome');
       const nome = nomeInput ? nomeInput.value.trim() : '';
-      if (nome) {
-        localStorage.setItem(STORAGE_NOME_KEY, nome);
-      }
+      if (nome) localStorage.setItem(STORAGE_NOME_KEY, nome);
 
       const tituloEl = document.getElementById('builder-personal-titulo');
-      if (tituloEl) {
-        tituloEl.textContent = nome ? nome : 'Montar Ficha de Treino';
-      }
+      if (tituloEl) tituloEl.textContent = nome ? nome : 'Montar Ficha de Treino';
 
       const avatarImg = document.getElementById('builder-personal-avatar');
       const placeholder = document.getElementById('builder-personal-placeholder');
@@ -363,35 +459,16 @@
     ];
 
     const MUSCULOS = ["Todos", "Peito", "Costas", "Pernas", "Ombros", "Bíceps", "Tríceps", "Abdômen"];
+    const DIAS_SEMANA = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+    const DIAS_MAP_JS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]; // getDay() 0=Dom
+
     let musculoSelecionado = "Todos";
     let listaAlvoAtual = null;
-    let demoInterval = null;
+    let activeCardLoops = [];
 
-    // ==================== ANIMAÇÃO DE IMAGENS (LOOP 0.jpg <-> 1.jpg) ====================
-    function iniciarAnimacaoImg(imgEl, folder) {
-      let frame = 0;
-      imgEl.src = `${CDN_BASE}${folder}/0.jpg`;
-      return setInterval(() => {
-        frame = frame === 0 ? 1 : 0;
-        imgEl.src = `${CDN_BASE}${folder}/${frame}.jpg`;
-      }, 900);
-    }
-
-    function abrirDemo(exId) {
-      const ex = EXERCICIOS_DB.find(item => item.id === exId);
-      if (!ex) return;
-      clearInterval(demoInterval);
-      document.getElementById('demo-musculo').textContent = `${ex.musculo} • ${ex.equip}`;
-      document.getElementById('demo-titulo').textContent = ex.nome;
-      document.getElementById('demo-dica').textContent = `💡 Execução: ${ex.dica}`;
-      const imgEl = document.getElementById('demo-img');
-      demoInterval = iniciarAnimacaoImg(imgEl, ex.folder);
-      document.getElementById('demo-modal').classList.remove('hidden');
-    }
-
-    function fecharDemo() {
-      clearInterval(demoInterval);
-      document.getElementById('demo-modal').classList.add('hidden');
+    function limparLoopsCards() {
+      activeCardLoops.forEach(id => clearInterval(id));
+      activeCardLoops = [];
     }
 
     // ==================== BIBLIOTECA DO PERSONAL ====================
@@ -448,21 +525,16 @@
         item.className = 'bg-slate-800/80 border border-slate-700/80 rounded-xl p-3 flex items-center justify-between gap-3 hover:border-emerald-500/50 transition';
         item.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
-            <div onclick="abrirDemo('${ex.id}')" class="w-14 h-14 rounded-lg bg-white overflow-hidden shrink-0 cursor-pointer relative group">
+            <div class="w-16 h-16 rounded-xl bg-white overflow-hidden shrink-0">
               <img src="${CDN_BASE}${ex.folder}/0.jpg" class="w-full h-full object-contain">
-              <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-                <i class="fa-solid fa-play text-white text-xs"></i>
-              </div>
             </div>
             <div class="min-w-0">
               <div class="text-[10px] font-bold uppercase text-emerald-400">${ex.musculo} • ${ex.equip}</div>
               <div class="text-sm font-bold text-white truncate">${ex.nome}</div>
-              <button onclick="abrirDemo('${ex.id}')" class="text-[11px] text-sky-400 hover:underline mt-0.5">
-                <i class="fa-solid fa-circle-play mr-1"></i>Ver animação
-              </button>
+              <div class="text-[11px] text-slate-400 truncate mt-0.5">${ex.dica}</div>
             </div>
           </div>
-          <button onclick="selecionarDaBiblioteca('${ex.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-lg shrink-0 transition">
+          <button onclick="selecionarDaBiblioteca('${ex.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-lg shrink-0 transition">
             + Usar
           </button>
         `;
@@ -484,21 +556,229 @@
       fecharBiblioteca();
     }
 
-    // ==================== COMPACTAÇÃO DE URL UTF-8 ====================
-    function encodeData(obj) {
-      const json = JSON.stringify(obj);
-      const bytes = new TextEncoder().encode(json);
-      let binString = "";
-      bytes.forEach((b) => binString += String.fromCharCode(b));
-      return btoa(binString).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    // ==================== COMPACTAÇÃO MÁXIMA DO LINK (URL CURTA) ====================
+    // Usa LZ-String embutido para comprimir o JSON em até 60% menos caracteres
+    const LZString = (function() {
+      const f = String.fromCharCode;
+      const keyStrUriSafe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";
+      const baseReverseDic = {};
+      function getBaseValue(alphabet, character) {
+        if (!baseReverseDic[alphabet]) {
+          baseReverseDic[alphabet] = {};
+          for (let i = 0; i < alphabet.length; i++) baseReverseDic[alphabet][alphabet.charAt(i)] = i;
+        }
+        return baseReverseDic[alphabet][character];
+      }
+      const LZ = {
+        compressToEncodedURIComponent: function(input) {
+          if (input == null) return "";
+          return LZ._compress(input, 6, function(a) { return keyStrUriSafe.charAt(a); });
+        },
+        decompressFromEncodedURIComponent: function(input) {
+          if (input == null) return "";
+          if (input == "") return null;
+          input = input.replace(/ /g, "+");
+          return LZ._decompress(input.length, 32, function(index) { return getBaseValue(keyStrUriSafe, input.charAt(index)); });
+        },
+        _compress: function(uncompressed, bitsPerChar, getCharFromInt) {
+          if (uncompressed == null) return "";
+          let i, value, context_dictionary = {}, context_dictionaryToCreate = {}, context_c = "", context_wc = "", context_w = "",
+              context_enlargeIn = 2, context_dictSize = 3, context_numBits = 2, context_data = [], context_data_val = 0, context_data_position = 0, ii;
+          for (ii = 0; ii < uncompressed.length; ii += 1) {
+            context_c = uncompressed.charAt(ii);
+            if (!Object.prototype.hasOwnProperty.call(context_dictionary, context_c)) {
+              context_dictionary[context_c] = context_dictSize++;
+              context_dictionaryToCreate[context_c] = true;
+            }
+            context_wc = context_w + context_c;
+            if (Object.prototype.hasOwnProperty.call(context_dictionary, context_wc)) {
+              context_w = context_wc;
+            } else {
+              if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
+                if (context_w.charCodeAt(0) < 256) {
+                  for (i = 0; i < context_numBits; i++) {
+                    context_data_val = (context_data_val << 1);
+                    if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
+                  }
+                  value = context_w.charCodeAt(0);
+                  for (i = 0; i < 8; i++) {
+                    context_data_val = (context_data_val << 1) | (value & 1);
+                    if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
+                    value = value >> 1;
+                  }
+                } else {
+                  value = 1;
+                  for (i = 0; i < context_numBits; i++) {
+                    context_data_val = (context_data_val << 1) | value;
+                    if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
+                    value = 0;
+                  }
+                  value = context_w.charCodeAt(0);
+                  for (i = 0; i < 16; i++) {
+                    context_data_val = (context_data_val << 1) | (value & 1);
+                    if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
+                    value = value >> 1;
+                  }
+                }
+                context_enlargeIn--;
+                if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+                delete context_dictionaryToCreate[context_w];
+              } else {
+                value = context_dictionary[context_w];
+                for (i = 0; i < context_numBits; i++) {
+                  context_data_val = (context_data_val << 1) | (value & 1);
+                  if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
+                  value = value >> 1;
+                }
+              }
+              context_enlargeIn--;
+              if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+              context_dictionary[context_wc] = context_dictSize++;
+              context_w = String(context_c);
+            }
+          }
+          if (context_w !== "") {
+            if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
+              if (context_w.charCodeAt(0) < 256) {
+                for (i = 0; i < context_numBits; i++) {
+                  context_data_val = (context_data_val << 1);
+                  if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
+                }
+                value = context_w.charCodeAt(0);
+                for (i = 0; i < 8; i++) {
+                  context_data_val = (context_data_val << 1) | (value & 1);
+                  if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
+                  value = value >> 1;
+                }
+              } else {
+                value = 1;
+                for (i = 0; i < context_numBits; i++) {
+                  context_data_val = (context_data_val << 1) | value;
+                  if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
+                  value = 0;
+                }
+                value = context_w.charCodeAt(0);
+                for (i = 0; i < 16; i++) {
+                  context_data_val = (context_data_val << 1) | (value & 1);
+                  if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
+                  value = value >> 1;
+                }
+              }
+              context_enlargeIn--;
+              if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+              delete context_dictionaryToCreate[context_w];
+            } else {
+              value = context_dictionary[context_w];
+              for (i = 0; i < context_numBits; i++) {
+                context_data_val = (context_data_val << 1) | (value & 1);
+                if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
+                value = value >> 1;
+              }
+            }
+            context_enlargeIn--;
+            if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+          }
+          value = 2;
+          for (i = 0; i < context_numBits; i++) {
+            context_data_val = (context_data_val << 1) | (value & 1);
+            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
+            value = value >> 1;
+          }
+          while (true) {
+            context_data_val = (context_data_val << 1);
+            if (context_data_position == bitsPerChar - 1) { context_data.push(getCharFromInt(context_data_val)); break; } else context_data_position++;
+          }
+          return context_data.join('');
+        },
+        _decompress: function(length, resetValue, getNextValue) {
+          let dictionary = [], next, enlargeIn = 4, dictSize = 4, numBits = 3, entry = "", result = [], i, w, bits, resb, maxpower, power, c,
+              data = { val: getNextValue(0), position: resetValue, index: 1 };
+          for (i = 0; i < 3; i += 1) dictionary[i] = i;
+          bits = 0; maxpower = Math.pow(2, 2); power = 1;
+          while (power != maxpower) {
+            resb = data.val & data.position; data.position >>= 1;
+            if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+            bits |= (resb > 0 ? 1 : 0) * power; power <<= 1;
+          }
+          switch (next = bits) {
+            case 0: bits = 0; maxpower = Math.pow(2, 8); power = 1;
+              while (power != maxpower) { resb = data.val & data.position; data.position >>= 1; if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); } bits |= (resb > 0 ? 1 : 0) * power; power <<= 1; }
+              c = f(bits); break;
+            case 1: bits = 0; maxpower = Math.pow(2, 16); power = 1;
+              while (power != maxpower) { resb = data.val & data.position; data.position >>= 1; if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); } bits |= (resb > 0 ? 1 : 0) * power; power <<= 1; }
+              c = f(bits); break;
+            case 2: return "";
+          }
+          dictionary[3] = c; w = c; result.push(c);
+          while (true) {
+            if (data.index > length) return "";
+            bits = 0; maxpower = Math.pow(2, numBits); power = 1;
+            while (power != maxpower) { resb = data.val & data.position; data.position >>= 1; if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); } bits |= (resb > 0 ? 1 : 0) * power; power <<= 1; }
+            switch (c = bits) {
+              case 0: bits = 0; maxpower = Math.pow(2, 8); power = 1;
+                while (power != maxpower) { resb = data.val & data.position; data.position >>= 1; if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); } bits |= (resb > 0 ? 1 : 0) * power; power <<= 1; }
+                dictionary[dictSize++] = f(bits); c = dictSize - 1; enlargeIn--; break;
+              case 1: bits = 0; maxpower = Math.pow(2, 16); power = 1;
+                while (power != maxpower) { resb = data.val & data.position; data.position >>= 1; if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); } bits |= (resb > 0 ? 1 : 0) * power; power <<= 1; }
+                dictionary[dictSize++] = f(bits); c = dictSize - 1; enlargeIn--; break;
+              case 2: return result.join('');
+            }
+            if (enlargeIn == 0) { enlargeIn = Math.pow(2, numBits); numBits++; }
+            if (dictionary[c]) { entry = dictionary[c]; } else { if (c === dictSize) { entry = w + w.charAt(0); } else { return null; } }
+            result.push(entry);
+            dictionary[dictSize++] = w + entry.charAt(0);
+            enlargeIn--; w = entry;
+            if (enlargeIn == 0) { enlargeIn = Math.pow(2, numBits); numBits++; }
+          }
+        }
+      };
+      return LZ;
+    })();
+
+    // Serialização ultra enxuta usando arrays posicionais (elimina chaves JSON repetidas)
+    function encodePayloadCompacto(p) {
+      // Formato: [aluno, personal, foto, obj, obs, [[titulo, [dias], [[id, nomeCustom, series, reps, desc, obs], ...]], ...]]
+      const divs = p.div.map(d => [
+        d.t,
+        d.dias || [],
+        d.e.map(ex => {
+          // Se o exercício é da base e o nome não foi alterado, omite o nome para economizar bytes!
+          const dbItem = ex.i ? EXERCICIOS_DB.find(x => x.id === ex.i) : null;
+          const nomeSalvar = (dbItem && dbItem.nome === ex.n) ? "" : ex.n;
+          return [ex.i || "", nomeSalvar, ex.s || "", ex.r || "", ex.d || "", ex.o || ""];
+        })
+      ]);
+      const arr = [p.a, p.p || "", p.pf || "", p.obj || "", p.obs || "", divs];
+      return LZString.compressToEncodedURIComponent(JSON.stringify(arr));
     }
 
-    function decodeData(str) {
-      str = str.replace(/-/g, '+').replace(/_/g, '/');
-      while (str.length % 4) str += '=';
-      const binString = atob(str);
-      const bytes = Uint8Array.from(binString, (m) => m.codePointAt(0));
-      return JSON.parse(new TextDecoder().decode(bytes));
+    function decodePayloadCompacto(token) {
+      const raw = LZString.decompressFromEncodedURIComponent(token);
+      if (!raw) throw new Error("Token inválido");
+      const arr = JSON.parse(raw);
+      return {
+        a: arr[0] || "Aluno",
+        p: arr[1] || "",
+        pf: arr[2] || "",
+        obj: arr[3] || "",
+        obs: arr[4] || "",
+        div: (arr[5] || []).map(d => ({
+          t: d[0] || "Treino",
+          dias: d[1] || [],
+          e: (d[2] || []).map(ex => {
+            const id = ex[0] || "";
+            const dbItem = id ? EXERCICIOS_DB.find(x => x.id === id) : null;
+            return {
+              i: id,
+              n: ex[1] || (dbItem ? dbItem.nome : "Exercício"),
+              s: ex[2] || "",
+              r: ex[3] || "",
+              d: ex[4] || "",
+              o: ex[5] || ""
+            };
+          })
+        }))
+      };
     }
 
     // ==================== INICIALIZAÇÃO ====================
@@ -521,23 +801,27 @@
     treinoToken = extrairTokenDaURL();
 
     if (treinoToken) {
+      // ALUNO: Pula login e abre direto a ficha!
       try {
-        treinoAtualData = decodeData(treinoToken);
+        treinoAtualData = decodePayloadCompacto(treinoToken);
         iniciarModoAluno(treinoAtualData);
       } catch (e) {
         alert("Link de treino inválido.");
-        iniciarModoPersonal();
+        mostrarTelaLogin();
       }
     } else {
-      iniciarModoPersonal();
+      // PERSONAL: Verifica se já está autenticado, senão exibe tela de acesso
+      const autenticado = localStorage.getItem(STORAGE_AUTH_KEY) === "1" || sessionStorage.getItem(STORAGE_AUTH_KEY) === "1";
+      if (autenticado) {
+        iniciarModoPersonal();
+      } else {
+        mostrarTelaLogin();
+      }
     }
 
     // ==================== LÓGICA DO PERSONAL ====================
     function iniciarModoPersonal() {
       document.getElementById('builder-view').classList.remove('hidden');
-      if (window.location.protocol === 'file:' || window.location.protocol === 'content:') {
-        document.getElementById('local-warning').classList.remove('hidden');
-      }
 
       const nomeSalvo = localStorage.getItem(STORAGE_NOME_KEY);
       if (nomeSalvo && !document.getElementById('personal-nome').value) {
@@ -546,26 +830,43 @@
       atualizarPerfilPersonalUI();
 
       if (document.getElementById('divisoes-container').children.length === 0) {
-        adicionarDivisao('Treino A - Peito, Ombro e Tríceps');
+        adicionarDivisao('Treino A - Peito, Ombro e Tríceps', ['Seg', 'Qui']);
       }
     }
 
-    function adicionarDivisao(tituloPadrao = '') {
+    function adicionarDivisao(tituloPadrao = '', diasMarcados = []) {
       const container = document.getElementById('divisoes-container');
       const idx = container.children.length;
-      const letras = ['A', 'B', 'C', 'D', 'E', 'F'];
+      const letras = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
       const nomeSugerido = tituloPadrao || `Treino ${letras[idx] || idx + 1}`;
+
+      const diasBotoesHtml = DIAS_SEMANA.map(dia => {
+        const ativo = diasMarcados.includes(dia);
+        return `<button type="button" data-dia="${dia}" onclick="toggleDiaSemana(this)" class="day-chip px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+          ativo ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-900/90 text-slate-400 border-slate-700 hover:border-slate-500'
+        }">${dia}</button>`;
+      }).join('');
 
       const div = document.createElement('div');
       div.className = 'glass rounded-2xl p-5 division-block border border-slate-700/80';
       div.innerHTML = `
-        <div class="flex items-center justify-between gap-3 mb-4">
-          <input type="text" value="${nomeSugerido}" class="division-title bg-transparent border-b border-emerald-500/50 text-lg font-bold text-emerald-400 focus:outline-none w-full pb-1" placeholder="Ex: Treino A - Superiores">
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <input type="text" value="${nomeSugerido}" class="division-title bg-transparent border-b border-emerald-500/50 text-lg font-bold text-emerald-400 focus:outline-none w-full pb-1" placeholder="Ex: Treino A - Peito e Tríceps">
           <button onclick="this.closest('.division-block').remove()" class="text-slate-500 hover:text-red-400 text-sm px-2" title="Remover divisão">
             <i class="fa-solid fa-trash"></i>
           </button>
         </div>
+
+        <!-- Seletor de Dias da Semana -->
+        <div class="mb-4">
+          <span class="block text-[11px] text-slate-400 font-semibold mb-1.5"><i class="fa-regular fa-calendar mr-1 text-emerald-400"></i>Dias da semana para este treino:</span>
+          <div class="flex flex-wrap gap-1.5 days-selector">
+            ${diasBotoesHtml}
+          </div>
+        </div>
+
         <div class="exercises-list space-y-3"></div>
+
         <div class="mt-4 flex flex-wrap gap-2">
           <button onclick="abrirBiblioteca(this.parentElement.previousElementSibling)" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/40 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
             <i class="fa-solid fa-dumbbell"></i> Escolher da Base (com Animação)
@@ -578,13 +879,24 @@
       container.appendChild(div);
     }
 
+    function toggleDiaSemana(btn) {
+      const ativo = btn.classList.contains('bg-emerald-500');
+      if (ativo) {
+        btn.classList.remove('bg-emerald-500', 'text-slate-950', 'border-emerald-400');
+        btn.classList.add('bg-slate-900/90', 'text-slate-400', 'border-slate-700');
+      } else {
+        btn.classList.remove('bg-slate-900/90', 'text-slate-400', 'border-slate-700');
+        btn.classList.add('bg-emerald-500', 'text-slate-950', 'border-emerald-400');
+      }
+    }
+
     function adicionarExercicio(listEl, dados = {}) {
       const row = document.createElement('div');
       row.className = 'bg-slate-900/90 border border-slate-800 rounded-xl p-3 exercise-item space-y-2';
       row.dataset.exId = dados.id || '';
 
       const badgeAnim = dados.id
-        ? `<button type="button" onclick="abrirDemo('${dados.id}')" class="bg-sky-500/15 text-sky-400 border border-sky-500/30 px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1"><i class="fa-solid fa-play"></i> GIF</button>`
+        ? `<span class="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap"><i class="fa-solid fa-film mr-1"></i>Com Animação</span>`
         : '';
 
       row.innerHTML = `
@@ -615,18 +927,24 @@
       document.getElementById('treino-obs').value = 'Cadência controlada • 2s na descida';
       document.getElementById('divisoes-container').innerHTML = '';
 
-      adicionarDivisao('Treino A - Peito, Ombro e Tríceps');
+      adicionarDivisao('Treino A - Peito, Ombro e Tríceps', ['Seg', 'Qui']);
       const listA = document.querySelectorAll('.exercises-list')[0];
       adicionarExercicio(listA, { id: 'p1', nome: 'Supino Reto com Barra', series: '4x', reps: '8 a 10', descanso: '90s', obs: 'Última série até a falha técnica' });
       adicionarExercicio(listA, { id: 'p2', nome: 'Supino Inclinado com Halteres', series: '3x', reps: '10 a 12', descanso: '60s', obs: '' });
       adicionarExercicio(listA, { id: 'o3', nome: 'Elevação Lateral com Halteres', series: '4x', reps: '12 a 15', descanso: '45s', obs: 'Drop-set na última série' });
       adicionarExercicio(listA, { id: 't1', nome: 'Tríceps Pulley Corda', series: '3x', reps: '12', descanso: '60s', obs: '' });
 
-      adicionarDivisao('Treino B - Costas e Bíceps');
+      adicionarDivisao('Treino B - Costas e Bíceps', ['Ter', 'Sex']);
       const listB = document.querySelectorAll('.exercises-list')[1];
       adicionarExercicio(listB, { id: 'c1', nome: 'Puxada Frontal Aberta (Pulley)', series: '4x', reps: '10 a 12', descanso: '75s', obs: 'Segurar 1s na contração' });
       adicionarExercicio(listB, { id: 'c5', nome: 'Remada Baixa Sentado (Triângulo)', series: '3x', reps: '10 a 12', descanso: '60s', obs: '' });
       adicionarExercicio(listB, { id: 'b1', nome: 'Rosca Direta com Barra', series: '3x', reps: '10 a 12', descanso: '60s', obs: '' });
+
+      adicionarDivisao('Treino C - Pernas Completo', ['Qua', 'Sáb']);
+      const listC = document.querySelectorAll('.exercises-list')[2];
+      adicionarExercicio(listC, { id: 'l1', nome: 'Agachamento Livre com Barra', series: '4x', reps: '8 a 10', descanso: '90s', obs: '' });
+      adicionarExercicio(listC, { id: 'l2', nome: 'Leg Press 45°', series: '4x', reps: '12', descanso: '75s', obs: '' });
+      adicionarExercicio(listC, { id: 'l3', nome: 'Cadeira Extensora', series: '3x', reps: '15', descanso: '60s', obs: '' });
     }
 
     function montarPayloadAtual() {
@@ -639,6 +957,11 @@
       const divisoes = [];
       document.querySelectorAll('.division-block').forEach(block => {
         const titulo = block.querySelector('.division-title').value.trim() || 'Treino';
+        const dias = [];
+        block.querySelectorAll('.day-chip.bg-emerald-500').forEach(chip => {
+          dias.push(chip.dataset.dia);
+        });
+
         const exercicios = [];
         block.querySelectorAll('.exercise-item').forEach(item => {
           const nome = item.querySelector('.ex-nome').value.trim();
@@ -654,7 +977,7 @@
           }
         });
         if (exercicios.length > 0) {
-          divisoes.push({ t: titulo, e: exercicios });
+          divisoes.push({ t: titulo, dias: dias, e: exercicios });
         }
       });
 
@@ -663,10 +986,12 @@
         return null;
       }
 
+      const incluirFoto = document.getElementById('incluir-foto-link').checked;
+
       return {
         a: aluno,
         p: document.getElementById('personal-nome').value.trim(),
-        pf: personalFotoBase64 || '',
+        pf: (incluirFoto && personalFotoBase64) ? personalFotoBase64 : '',
         obj: document.getElementById('treino-objetivo').value.trim(),
         obs: document.getElementById('treino-obs').value.trim(),
         div: divisoes
@@ -677,7 +1002,7 @@
       const payload = montarPayloadAtual();
       if (!payload) return;
 
-      const encoded = encodeData(payload);
+      const encoded = encodePayloadCompacto(payload);
       treinoToken = encoded;
       treinoAtualData = payload;
 
@@ -686,16 +1011,17 @@
       const finalUrl = `${baseUrl}${separador}${encoded}`;
 
       document.getElementById('link-gerado').value = finalUrl;
+      document.getElementById('link-tamanho-info').textContent = `${finalUrl.length} caracteres`;
       document.getElementById('resultado-link').classList.remove('hidden');
 
-      const msgWhats = encodeURIComponent(`Fala ${payload.a}! 💪 Aqui está o link do seu novo treino com vídeos de execução:\n\n${finalUrl}`);
+      const msgWhats = encodeURIComponent(`Fala ${payload.a}! 💪 Aqui está o link do seu treino atualizado:\n\n${finalUrl}`);
       document.getElementById('btn-whatsapp').href = `https://wa.me/?text=${msgWhats}`;
     }
 
     function visualizarComoAluno() {
       const payload = montarPayloadAtual();
       if (!payload) return;
-      treinoToken = encodeData(payload);
+      treinoToken = encodePayloadCompacto(payload);
       treinoAtualData = payload;
       abaAtiva = 0;
 
@@ -706,6 +1032,7 @@
     }
 
     function voltarParaEditor() {
+      limparLoopsCards();
       document.getElementById('student-view').classList.add('hidden');
       document.getElementById('preview-bar').classList.add('hidden');
       document.getElementById('builder-view').classList.remove('hidden');
@@ -730,7 +1057,7 @@
       document.getElementById('view-aluno').textContent = data.a || 'Aluno';
       document.getElementById('view-personal').textContent = data.p || 'Treino Personalizado';
 
-      // Exibe foto do personal (vinda do link ou do armazenamento local)
+      // Foto do personal
       const fotoUrl = data.pf || localStorage.getItem(STORAGE_FOTO_KEY) || '';
       const avatarEl = document.getElementById('student-personal-avatar');
       const iconEl = document.getElementById('student-personal-icon');
@@ -759,23 +1086,41 @@
         obsEl.classList.add('hidden');
       }
 
-      renderizarAbas();
-      renderizarExercicios(0);
+      // Seleciona automaticamente o treino correspondente ao dia da semana de hoje, se houver
+      const hojeStr = DIAS_MAP_JS[new Date().getDay()];
+      const idxHoje = data.div.findIndex(d => Array.isArray(d.dias) && d.dias.includes(hojeStr));
+      abaAtiva = idxHoje >= 0 ? idxHoje : 0;
+
+      renderizarAbas(hojeStr);
+      renderizarExercicios(abaAtiva);
     }
 
-    function renderizarAbas() {
+    function renderizarAbas(hojeStr = DIAS_MAP_JS[new Date().getDay()]) {
       const tabsEl = document.getElementById('view-tabs');
       tabsEl.innerHTML = '';
       treinoAtualData.div.forEach((d, idx) => {
         const btn = document.createElement('button');
         const ativo = idx === abaAtiva;
-        btn.className = `px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition ${
-          ativo ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20' : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700'
+        const ehHoje = Array.isArray(d.dias) && d.dias.includes(hojeStr);
+
+        btn.className = `px-4 py-2.5 rounded-2xl text-left transition shrink-0 border ${
+          ativo
+            ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20'
+            : 'bg-slate-800/90 text-slate-200 border-slate-700 hover:bg-slate-700'
         }`;
-        btn.textContent = d.t;
+
+        const diasTexto = (d.dias && d.dias.length > 0)
+          ? `<div class="text-[10px] font-extrabold uppercase tracking-wider ${ativo ? 'text-slate-900' : 'text-emerald-400'}">${d.dias.join(' • ')} ${ehHoje ? '★ HOJE' : ''}</div>`
+          : '';
+
+        btn.innerHTML = `
+          ${diasTexto}
+          <div class="text-sm font-bold whitespace-nowrap">${d.t}</div>
+        `;
+
         btn.onclick = () => {
           abaAtiva = idx;
-          renderizarAbas();
+          renderizarAbas(hojeStr);
           renderizarExercicios(idx);
         };
         tabsEl.appendChild(btn);
@@ -783,6 +1128,7 @@
     }
 
     function renderizarExercicios(divIdx) {
+      limparLoopsCards();
       const container = document.getElementById('view-exercicios');
       container.innerHTML = '';
       const lista = treinoAtualData.div[divIdx].e;
@@ -795,42 +1141,62 @@
         const dbEx = ex.i ? EXERCICIOS_DB.find(item => item.id === ex.i) : null;
 
         const card = document.createElement('div');
-        card.className = `glass rounded-2xl p-4 transition border ${feito ? 'border-emerald-500/40 opacity-60' : 'border-slate-700/70'}`;
+        card.className = `glass rounded-2xl p-4 sm:p-5 transition border ${feito ? 'border-emerald-500/40 opacity-65' : 'border-slate-700/80'}`;
 
+        // Observação / Link externo
         let obsHtml = '';
         if (ex.o) {
           const urlRegex = /(https?:\/\/[^\s]+)/g;
           const textoFormatado = ex.o.replace(urlRegex, '<a href="$1" target="_blank" class="text-emerald-400 underline font-semibold">Ver vídeo</a>');
-          obsHtml = `<div class="mt-2.5 pt-2 border-t border-slate-800 text-xs text-slate-300"><i class="fa-solid fa-circle-info text-emerald-400 mr-1"></i> ${textoFormatado}</div>`;
+          obsHtml = `<div class="mt-3 text-xs text-slate-300 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2"><i class="fa-solid fa-circle-info text-emerald-400 mr-1.5"></i>${textoFormatado}</div>`;
         }
 
-        const thumbHtml = dbEx ? `
-          <button onclick="abrirDemo('${dbEx.id}')" class="w-16 h-16 rounded-xl bg-white overflow-hidden shrink-0 relative border border-slate-600 shadow group">
-            <img src="${CDN_BASE}${dbEx.folder}/0.jpg" class="w-full h-full object-contain">
-            <span class="absolute bottom-0 inset-x-0 bg-emerald-500 text-slate-950 text-[9px] font-extrabold text-center py-0.5">
-              <i class="fa-solid fa-play mr-0.5"></i> VER
-            </span>
-          </button>
+        // Animação grande rodando em loop direto embaixo do nome/séries (sem precisar clicar!)
+        const animInlineHtml = dbEx ? `
+          <div class="mt-3.5 bg-white rounded-2xl overflow-hidden border border-slate-700/60 shadow-inner">
+            <div class="relative flex items-center justify-center p-2 bg-white">
+              <img id="anim-img-${divIdx}-${exIdx}" src="${CDN_BASE}${dbEx.folder}/0.jpg" alt="${ex.n}" class="w-full max-h-60 sm:max-h-64 object-contain">
+              <span class="absolute top-2 left-2 bg-slate-900/80 text-emerald-400 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                ${dbEx.musculo} • ${dbEx.equip}
+              </span>
+              <span class="absolute bottom-2 right-2 bg-slate-900/75 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
+                <i class="fa-solid fa-repeat text-emerald-400 mr-1"></i>Execução
+              </span>
+            </div>
+            <div class="bg-slate-900/95 px-3.5 py-2.5 text-[11px] text-slate-300 border-t border-slate-800 leading-relaxed">
+              <strong class="text-emerald-400">Dica:</strong> ${dbEx.dica}
+            </div>
+          </div>
         ` : '';
 
         card.innerHTML = `
-          <div class="flex items-start justify-between gap-3">
-            <div class="flex items-start gap-3 flex-1 min-w-0">
-              <input type="checkbox" ${feito ? 'checked' : ''} onchange="toggleCheck(${divIdx}, ${exIdx}, this.checked)" class="mt-1 w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0">
-              <div class="min-w-0">
-                <h3 class="font-bold text-base ${feito ? 'line-through text-slate-400' : 'text-white'}">${ex.n}</h3>
-                <div class="flex flex-wrap gap-1.5 mt-2 text-xs font-semibold">
-                  ${ex.s ? `<span class="bg-slate-800 text-emerald-400 px-2 py-1 rounded-lg">Séries: ${ex.s}</span>` : ''}
-                  ${ex.r ? `<span class="bg-slate-800 text-sky-400 px-2 py-1 rounded-lg">Reps: ${ex.r}</span>` : ''}
-                  ${ex.d ? `<span class="bg-slate-800 text-amber-400 px-2 py-1 rounded-lg">Descanso: ${ex.d}</span>` : ''}
-                </div>
+          <div class="flex items-start gap-3">
+            <input type="checkbox" ${feito ? 'checked' : ''} onchange="toggleCheck(${divIdx}, ${exIdx}, this.checked)" class="mt-1 w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0">
+            <div class="flex-1 min-w-0">
+              <h3 class="font-extrabold text-base sm:text-lg ${feito ? 'line-through text-slate-400' : 'text-white'}">${ex.n}</h3>
+              <div class="flex flex-wrap gap-1.5 mt-2 text-xs font-semibold">
+                ${ex.s ? `<span class="bg-slate-800 text-emerald-400 px-2.5 py-1 rounded-lg">Séries: ${ex.s}</span>` : ''}
+                ${ex.r ? `<span class="bg-slate-800 text-sky-400 px-2.5 py-1 rounded-lg">Reps: ${ex.r}</span>` : ''}
+                ${ex.d ? `<span class="bg-slate-800 text-amber-400 px-2.5 py-1 rounded-lg">Descanso: ${ex.d}</span>` : ''}
               </div>
             </div>
-            ${thumbHtml}
           </div>
           ${obsHtml}
+          ${animInlineHtml}
         `;
         container.appendChild(card);
+
+        // Inicia o loop automático da animação direto no card
+        if (dbEx) {
+          let frame = 0;
+          const imgEl = document.getElementById(`anim-img-${divIdx}-${exIdx}`);
+          const loopId = setInterval(() => {
+            if (!imgEl) return;
+            frame = frame === 0 ? 1 : 0;
+            imgEl.src = `${CDN_BASE}${dbEx.folder}/${frame}.jpg`;
+          }, 850);
+          activeCardLoops.push(loopId);
+        }
       });
     }
 
