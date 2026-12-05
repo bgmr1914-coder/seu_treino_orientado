@@ -28,13 +28,11 @@
         <p class="text-xs text-slate-400 mt-1">Selecione seu perfil salvo ou crie um novo treinador</p>
       </div>
 
-      <!-- Lista de Perfis Salvos -->
       <div id="perfis-salvos-wrapper" class="hidden mb-5">
         <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Perfis neste aparelho</label>
         <div id="perfis-lista" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
       </div>
 
-      <!-- Formulário de Login do Perfil Selecionado -->
       <form id="form-login-perfil" onsubmit="fazerLoginPerfil(event)" class="hidden space-y-4 bg-slate-950/70 border border-slate-800 rounded-2xl p-4 mb-4">
         <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -74,7 +72,6 @@
         </button>
       </form>
 
-      <!-- Botão / Formulário Novo Personal -->
       <button id="btn-abrir-novo-perfil" type="button" onclick="mostrarFormNovoPerfil(true)" class="w-full py-3 rounded-xl border-2 border-dashed border-slate-700 hover:border-emerald-500 text-slate-300 hover:text-emerald-400 font-bold text-xs transition flex items-center justify-center gap-2">
         <i class="fa-solid fa-user-plus"></i> Cadastrar Novo Perfil de Personal
       </button>
@@ -159,7 +156,6 @@
       </div>
 
       <div class="p-4 overflow-y-auto space-y-5 flex-1">
-        <!-- Salvar Modelo Atual -->
         <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2.5">
           <label class="block text-xs font-bold text-emerald-400 uppercase tracking-wider">Salvar Ficha Atual como Modelo</label>
           <div class="flex gap-2">
@@ -170,13 +166,11 @@
           </div>
         </div>
 
-        <!-- Lista de Modelos Salvos -->
         <div>
           <span class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Modelos Salvos neste Aparelho</span>
           <div id="modelos-salvos-lista" class="space-y-2"></div>
         </div>
 
-        <!-- Backup Exportar / Importar -->
         <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-3">
           <span class="block text-xs font-bold text-sky-400 uppercase tracking-wider"><i class="fa-solid fa-shield-halved mr-1"></i> Backup Local (Perfis + Modelos)</span>
           <p class="text-xs text-slate-400">Exporte um arquivo de segurança para restaurar seus perfis e modelos em outro celular ou navegador.</p>
@@ -214,7 +208,6 @@
 
   <!-- ==================== 2. MODO PERSONAL (CRIADOR) ==================== -->
   <div id="builder-view" class="hidden max-w-3xl mx-auto p-4 sm:p-6">
-    <!-- Cabeçalho do Personal com Foto do Perfil Ativo -->
     <header class="glass rounded-2xl p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-3 border border-slate-700/80">
       <div class="flex items-center gap-3.5 min-w-0">
         <label for="personal-foto-input" class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-800 border-2 border-dashed border-emerald-500/60 hover:border-emerald-400 flex items-center justify-center overflow-hidden cursor-pointer shrink-0 group transition" title="Toque para alterar a foto deste perfil">
@@ -259,7 +252,6 @@
       </div>
     </header>
 
-    <!-- Dados Gerais -->
     <div class="glass rounded-2xl p-5 mb-6 space-y-4">
       <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 border-b border-slate-700/70 pb-2">Informações Gerais</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -281,7 +273,6 @@
         </div>
       </div>
 
-      <!-- Opção da foto no link -->
       <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
         <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
           <input id="incluir-foto-link" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded">
@@ -290,17 +281,15 @@
       </div>
     </div>
 
-    <!-- Divisões de Treino por Dia da Semana -->
     <div id="divisoes-container" class="space-y-6"></div>
 
     <button onclick="adicionarDivisao()" class="w-full mt-4 py-3 rounded-xl border-2 border-dashed border-slate-700 hover:border-emerald-500 text-slate-300 hover:text-emerald-400 font-semibold text-sm transition flex items-center justify-center gap-2">
       <i class="fa-solid fa-plus"></i> Adicionar Novo Dia / Divisão de Treino
     </button>
 
-    <!-- Gerar Link -->
     <div class="glass rounded-2xl p-5 mt-8 border-emerald-500/30">
       <button id="btn-gerar-link" onclick="gerarLink()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-3.5 rounded-xl transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
-        <i class="fa-solid fa-link"></i> Gerar Link Curto para o Aluno
+        <i class="fa-solid fa-link"></i> Gerar Link para o Aluno
       </button>
 
       <div id="resultado-link" class="hidden mt-4 space-y-3">
@@ -319,7 +308,7 @@
           <button onclick="copiarLink()" class="bg-slate-800 hover:bg-slate-700 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap transition">
             <i class="fa-regular fa-copy mr-1"></i> Copiar
           </button>
-          <button id="btn-encurtar" type="button" onclick="encurtarUrlExterna()" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-3 rounded-xl text-xs font-bold whitespace-nowrap transition" title="Tentar encurtar novamente via is.gd">
+          <button id="btn-encurtar" type="button" onclick="encurtarUrlExterna()" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-3 rounded-xl text-xs font-bold whitespace-nowrap transition" title="Tentar encurtar via is.gd">
             <i class="fa-solid fa-compress mr-1"></i> Mini URL
           </button>
         </div>
@@ -337,7 +326,6 @@
 
   <!-- ==================== 3. MODO ALUNO (VISUALIZADOR) ==================== -->
   <div id="student-view" class="hidden max-w-xl mx-auto p-4">
-    <!-- Barra de retorno quando o personal está visualizando -->
     <div id="preview-bar" class="hidden mb-3 bg-sky-500/15 border border-sky-500/40 rounded-xl px-3.5 py-2 flex items-center justify-between text-xs">
       <span class="text-sky-300 font-medium"><i class="fa-solid fa-eye mr-1"></i> Visualizando ficha como aluno</span>
       <button onclick="voltarParaEditor()" class="bg-sky-500 text-slate-950 font-extrabold px-3 py-1 rounded-lg">
@@ -345,7 +333,6 @@
       </button>
     </div>
 
-    <!-- Cabeçalho do Aluno com Foto do Personal -->
     <div class="glass rounded-2xl p-5 mb-4 relative overflow-hidden">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3.5 min-w-0">
@@ -370,9 +357,7 @@
       </div>
     </div>
 
-    <!-- Painel Compacto: Cronômetro de Duração do Treino + Check-in de Presença -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-      <!-- Contador de Duração do Treino -->
       <div class="glass rounded-2xl p-3.5 border border-slate-700/80 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
@@ -393,7 +378,6 @@
         </div>
       </div>
 
-      <!-- Check-in Simples de Presença -->
       <div class="glass rounded-2xl p-3.5 border border-slate-700/80 flex flex-col justify-between gap-2">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -408,13 +392,9 @@
       </div>
     </div>
 
-    <!-- Abas por Dia da Semana / Divisão -->
     <div id="view-tabs" class="flex gap-2 overflow-x-auto pb-2 mb-3 no-scrollbar"></div>
-
-    <!-- Observação / Aquecimento da Divisão Ativa -->
     <div id="view-div-obs" class="hidden mb-3 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3.5 py-2.5 text-xs text-amber-200"></div>
 
-    <!-- Barra de Progresso do Treino -->
     <div class="glass rounded-2xl p-3.5 mb-4 border border-slate-700/70">
       <div class="flex items-center justify-between text-xs mb-1.5">
         <span class="font-bold text-slate-300">Progresso do Treino</span>
@@ -425,7 +405,6 @@
       </div>
     </div>
 
-    <!-- Card de Parabéns (100% Concluído) -->
     <div id="treino-concluido-card" class="hidden mb-4 bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-sky-500/20 border border-emerald-500/50 rounded-2xl p-4 text-center space-y-2 shadow-lg">
       <div class="text-2xl">🏆💪</div>
       <h3 class="text-base font-extrabold text-white">Treino Concluído!</h3>
@@ -437,10 +416,8 @@
       </div>
     </div>
 
-    <!-- Lista de Exercícios (com imagem grande pausada + botão Play/Pausar + campo de carga) -->
     <div id="view-exercicios" class="space-y-4"></div>
 
-    <!-- Cronômetro Flutuante de Descanso -->
     <div class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[95%] max-w-md glass rounded-2xl p-2.5 sm:p-3 shadow-2xl border border-slate-700 flex items-center justify-between gap-2 z-40">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold shrink-0">
@@ -468,7 +445,7 @@
   </div>
 
   <script>
-    // ==================== GERENCIADOR DE PERFIS LOCAIS DE PERSONAL (SEM BANCO DE DADOS) ====================
+    // ==================== GERENCIADOR DE PERFIS LOCAIS DE PERSONAL ====================
     const STORAGE_PROFILES_KEY = "personal_profiles_v1";
     const STORAGE_ACTIVE_PROFILE_KEY = "personal_active_profile_id";
     const SESSION_ACTIVE_PROFILE_KEY = "personal_session_profile_id";
@@ -731,7 +708,6 @@
       alert("PIN alterado com sucesso!");
     }
 
-    // ==================== ATUALIZAÇÃO DE FOTO E NOME DO PERFIL ATIVO ====================
     function processarFotoPerfilAtivo(event) {
       const file = event.target.files[0];
       if (!file || !perfilAtivo) return;
@@ -954,7 +930,6 @@
     const CDN_BASE = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/";
 
     const EXERCICIOS_DB = [
-      // PEITO
       { id: "p1", nome: "Supino Reto com Barra", musculo: "Peito", equip: "Barra", folder: "Barbell_Bench_Press_-_Medium_Grip", dica: "Mantenha as escápulas retraídas, pés firmes no chão e desça a barra controlada até a linha média do peitoral." },
       { id: "p2", nome: "Supino Inclinado com Halteres", musculo: "Peito", equip: "Halteres", folder: "Incline_Dumbbell_Press", dica: "Banco inclinado a 30-45°. Desça os halteres alongando o peitoral superior e empurre sem bater os pesos no topo." },
       { id: "p3", nome: "Supino Reto com Halteres", musculo: "Peito", equip: "Halteres", folder: "Dumbbell_Bench_Press", dica: "Maior amplitude de movimento que a barra. Mantenha os cotovelos levemente fechados (cerca de 45° do tronco)." },
@@ -963,8 +938,6 @@
       { id: "p6", nome: "Crossover Polia Alta", musculo: "Peito", equip: "Polia", folder: "Cable_Crossover", dica: "Incline levemente o tronco à frente e feche os braços em direção à linha da cintura." },
       { id: "p7", nome: "Flexão de Braços (Push-up)", musculo: "Peito", equip: "Peso Corporal", folder: "Pushups", dica: "Corpo alinhado da cabeça aos calcanhares, abdômen contraído e cotovelos apontando para trás." },
       { id: "p8", nome: "Supino Inclinado com Barra", musculo: "Peito", equip: "Barra", folder: "Barbell_Incline_Bench_Press_-_Medium_Grip", dica: "Desça a barra na parte superior do peitoral mantendo os cotovelos sob controle." },
-
-      // COSTAS
       { id: "c1", nome: "Puxada Frontal Aberta (Pulley)", musculo: "Costas", equip: "Polia", folder: "Wide-Grip_Lat_Pulldown", dica: "Estufe o peito, puxe a barra em direção à parte superior do peitoral trazendo os cotovelos para baixo." },
       { id: "c2", nome: "Puxada Triângulo (Pegada Neutra)", musculo: "Costas", equip: "Polia", folder: "Close-Grip_Front_Lat_Pulldown", dica: "Mantenha o tronco firme e puxe o triângulo até o esterno focando na contração do dorsal." },
       { id: "c3", nome: "Remada Curvada com Barra", musculo: "Costas", equip: "Barra", folder: "Bent_Over_Barbell_Row", dica: "Coluna neutra e preservada, tronco inclinado. Puxe a barra em direção ao umbigo." },
@@ -972,8 +945,6 @@
       { id: "c5", nome: "Remada Baixa Sentado (Triângulo)", musculo: "Costas", equip: "Polia", folder: "Seated_Cable_Rows", dica: "Evite balançar o tronco. Estenda bem os braços na ida e feche as escápulas na puxada." },
       { id: "c6", nome: "Barra Fixa (Pull-up)", musculo: "Costas", equip: "Peso Corporal", folder: "Pullups", dica: "Inicie o movimento deprimindo os ombros e suba até passar o queixo da barra." },
       { id: "c7", nome: "Pulldown Braços Estendidos", musculo: "Costas", equip: "Polia", folder: "Straight-Arm_Pulldown", dica: "Braços quase estendidos, desça a barra até a coxa isolando o grande dorsal." },
-
-      // PERNAS
       { id: "l1", nome: "Agachamento Livre com Barra", musculo: "Pernas", equip: "Barra", folder: "Barbell_Full_Squat", dica: "Pés na largura dos ombros, joelhos acompanham a ponta dos pés, desça mantendo o tronco firme." },
       { id: "l2", nome: "Leg Press 45°", musculo: "Pernas", equip: "Máquina", folder: "Leg_Press", dica: "Não trave os joelhos na extensão máxima e não tire o quadril do encosto na descida." },
       { id: "l3", nome: "Cadeira Extensora", musculo: "Pernas", equip: "Máquina", folder: "Leg_Extensions", dica: "Alinhe o eixo da máquina com o joelho. Suba até estender completamente e segure 1 segundo." },
@@ -983,8 +954,6 @@
       { id: "l7", nome: "Elevação Pélvica com Barra", musculo: "Pernas", equip: "Barra", folder: "Barbell_Hip_Thrust", dica: "Apoie a base das escápulas no banco, suba o quadril contraindo fortemente os glúteos no topo." },
       { id: "l8", nome: "Panturrilha em Pé", musculo: "Pernas", equip: "Máquina", folder: "Standing_Calf_Raises", dica: "Amplitude máxima: desça bem o calcanhar alongando e suba na ponta dos pés segurando 1 segundo." },
       { id: "l9", nome: "Cadeira Flexora Sentado", musculo: "Pernas", equip: "Máquina", folder: "Seated_Leg_Curl", dica: "Ajuste o apoio sobre as coxas e puxe os calcanhares até o máximo da amplitude." },
-
-      // OMBROS
       { id: "o1", nome: "Desenvolvimento com Halteres", musculo: "Ombros", equip: "Halteres", folder: "Dumbbell_Shoulder_Press", dica: "Empurre os halteres acima da cabeça sem arquear excessivamente a lombar." },
       { id: "o2", nome: "Desenvolvimento Militar com Barra", musculo: "Ombros", equip: "Barra", folder: "Standing_Military_Press", dica: "Abdômen e glúteos contraídos para estabilizar o tronco enquanto empurra a barra." },
       { id: "o3", nome: "Elevação Lateral com Halteres", musculo: "Ombros", equip: "Halteres", folder: "Side_Lateral_Raise", dica: "Suba os braços até a linha dos ombros com cotovelos levemente flexionados, sem dar impulso." },
@@ -992,22 +961,16 @@
       { id: "o5", nome: "Elevação Frontal com Halteres", musculo: "Ombros", equip: "Halteres", folder: "Front_Dumbbell_Raise", dica: "Eleve o peso à frente até a altura dos olhos controlando a descida." },
       { id: "o6", nome: "Crucifixo Inverso (Posterior de Ombro)", musculo: "Ombros", equip: "Halteres", folder: "Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench", dica: "Tronco inclinado, abra os braços focando na parte de trás dos ombros." },
       { id: "o7", nome: "Face Pull na Polia", musculo: "Ombros", equip: "Polia", folder: "Face_Pull", dica: "Puxe a corda em direção à testa abrindo os cotovelos para trabalhar posterior de ombro e manguito." },
-
-      // BÍCEPS
       { id: "b1", nome: "Rosca Direta com Barra", musculo: "Bíceps", equip: "Barra", folder: "Barbell_Curl", dica: "Cotovelos fixos ao lado do corpo, suba a barra sem balançar o tronco." },
       { id: "b2", nome: "Rosca Alternada com Halteres", musculo: "Bíceps", equip: "Halteres", folder: "Dumbbell_Alternate_Bicep_Curl", dica: "Gire o punho (supinação) durante a subida para ativação máxima do bíceps." },
       { id: "b3", nome: "Rosca Martelo com Halteres", musculo: "Bíceps", equip: "Halteres", folder: "Alternate_Hammer_Curl", dica: "Pegada neutra (palmas voltadas uma para a outra), excelente para braquial e antebraço." },
       { id: "b4", nome: "Rosca Scott", musculo: "Bíceps", equip: "Barra", folder: "Preacher_Curl", dica: "Apoie bem os tríceps no banco Scott, evitando roubar com os ombros." },
       { id: "b5", nome: "Rosca na Polia Baixa", musculo: "Bíceps", equip: "Polia", folder: "Cable_Hammer_Curls_-_Rope_Attachment", dica: "Tensão contínua do início ao fim da repetição." },
-
-      // TRÍCEPS
       { id: "t1", nome: "Tríceps Pulley Corda", musculo: "Tríceps", equip: "Polia", folder: "Triceps_Pushdown_-_Rope_Attachment", dica: "Cotovelos colados ao tronco; abra as pontas da corda no final da extensão." },
       { id: "t2", nome: "Tríceps Pulley Barra Reta", musculo: "Tríceps", equip: "Polia", folder: "Triceps_Pushdown", dica: "Mantenha os punhos firmes e estenda totalmente os cotovelos." },
       { id: "t3", nome: "Tríceps Testa com Barra", musculo: "Tríceps", equip: "Barra", folder: "Lying_Triceps_Press", dica: "Flexione apenas os cotovelos levando a barra em direção à testa e estenda." },
       { id: "t4", nome: "Tríceps Francês com Halter", musculo: "Tríceps", equip: "Halteres", folder: "Standing_Dumbbell_Triceps_Extension", dica: "Mantenha os cotovelos apontados para cima alongando bem a cabeça longa do tríceps." },
       { id: "t5", nome: "Mergulho no Banco", musculo: "Tríceps", equip: "Peso Corporal", folder: "Bench_Dips", dica: "Desça o quadril próximo ao banco até formar 90° nos cotovelos e empurre." },
-
-      // ABDÔMEN
       { id: "a1", nome: "Abdominal Supra no Solo", musculo: "Abdômen", equip: "Peso Corporal", folder: "Crunches", dica: "Tire apenas as escápulas do chão soltando o ar na contração." },
       { id: "a2", nome: "Abdominal Infra (Elevação de Pernas)", musculo: "Abdômen", equip: "Peso Corporal", folder: "Flat_Bench_Lying_Leg_Raise", dica: "Mantenha a lombar apoiada no banco/solo durante a descida das pernas." },
       { id: "a3", nome: "Prancha Isométrica", musculo: "Abdômen", equip: "Peso Corporal", folder: "Plank", dica: "Contraia abdômen e glúteos mantendo o corpo reto como uma tábua." }
@@ -1022,7 +985,6 @@
     let equipamentoSelecionado = "Todos";
     let listaAlvoAtual = null;
 
-    // Controle de Play/Pausa individual das animações
     let playingCardKey = null;
     let playingIntervalId = null;
 
@@ -1054,9 +1016,7 @@
         pararAnimacaoAtiva();
         return;
       }
-
       pararAnimacaoAtiva();
-
       playingCardKey = cardKey;
       const imgEl = document.getElementById(`anim-img-${cardKey}`);
       const btnEl = document.getElementById(`anim-btn-${cardKey}`);
@@ -1065,14 +1025,11 @@
 
       let frame = 1;
       imgEl.src = `${CDN_BASE}${folder}/1.jpg`;
-
       if (btnEl) {
         btnEl.innerHTML = `<i class="fa-solid fa-pause mr-1.5"></i>Pausar`;
         btnEl.className = "bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-full shadow-lg flex items-center transition absolute bottom-2.5 right-2.5";
       }
-      if (badgeEl) {
-        badgeEl.textContent = "Rodando...";
-      }
+      if (badgeEl) badgeEl.textContent = "Rodando...";
 
       playingIntervalId = setInterval(() => {
         if (!document.getElementById(`anim-img-${cardKey}`)) {
@@ -1188,185 +1145,62 @@
       fecharBiblioteca();
     }
 
-    // ==================== COMPACTAÇÃO ULTRA ENXUTA DO LINK ====================
-    const LZString = (function() {
-      const f = String.fromCharCode;
-      const keyStrUriSafe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";
-      const baseReverseDic = {};
-      function getBaseValue(alphabet, character) {
-        if (!baseReverseDic[alphabet]) {
-          baseReverseDic[alphabet] = {};
-          for (let i = 0; i < alphabet.length; i++) baseReverseDic[alphabet][alphabet.charAt(i)] = i;
-        }
-        return baseReverseDic[alphabet][character];
+    // ==================== CODIFICAÇÃO E DECODIFICAÇÃO ROBUSTA (BASE64URL + DEFLATE) ====================
+    function bytesParaBase64Url(bytes) {
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
       }
-      const LZ = {
-        compressToEncodedURIComponent: function(input) {
-          if (input == null) return "";
-          return LZ._compress(input, 6, function(a) { return keyStrUriSafe.charAt(a); });
-        },
-        decompressFromEncodedURIComponent: function(input) {
-          if (input == null) return "";
-          if (input == "") return null;
-          input = input.replace(/ /g, "+");
-          return LZ._decompress(input.length, 32, function(index) { return getBaseValue(keyStrUriSafe, input.charAt(index)); });
-        },
-        _compress: function(uncompressed, bitsPerChar, getCharFromInt) {
-          if (uncompressed == null) return "";
-          let i, value, context_dictionary = {}, context_dictionaryToCreate = {}, context_c = "", context_wc = "", context_w = "",
-              context_enlargeIn = 2, context_dictSize = 3, context_numBits = 2, context_data = [], context_data_val = 0, context_data_position = 0, ii;
-          for (ii = 0; ii < uncompressed.length; ii += 1) {
-            context_c = uncompressed.charAt(ii);
-            if (!Object.prototype.hasOwnProperty.call(context_dictionary, context_c)) {
-              context_dictionary[context_c] = context_dictSize++;
-              context_dictionaryToCreate[context_c] = true;
-            }
-            context_wc = context_w + context_c;
-            if (Object.prototype.hasOwnProperty.call(context_dictionary, context_wc)) {
-              context_w = context_wc;
-            } else {
-              if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
-                if (context_w.charCodeAt(0) < 256) {
-                  for (i = 0; i < context_numBits; i++) {
-                    context_data_val = (context_data_val << 1);
-                    if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-                  }
-                  value = context_w.charCodeAt(0);
-                  for (i = 0; i < 8; i++) {
-                    context_data_val = (context_data_val << 1) | (value & 1);
-                    if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-                    value = value >> 1;
-                  }
-                } else {
-                  value = 1;
-                  for (i = 0; i < context_numBits; i++) {
-                    context_data_val = (context_data_val << 1) | value;
-                    if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-                    value = 0;
-                  }
-                  value = context_w.charCodeAt(0);
-                  for (i = 0; i < 16; i++) {
-                    context_data_val = (context_data_val << 1) | (value & 1);
-                    if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-                    value = value >> 1;
-                  }
-                }
-                context_enlargeIn--;
-                if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
-                delete context_dictionaryToCreate[context_w];
-              } else {
-                value = context_dictionary[context_w];
-                for (i = 0; i < context_numBits; i++) {
-                  context_data_val = (context_data_val << 1) | (value & 1);
-                  if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-                  value = value >> 1;
-                }
-              }
-              context_enlargeIn--;
-              if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
-              context_dictionary[context_wc] = context_dictSize++;
-              context_w = String(context_c);
-            }
-          }
-          if (context_w !== "") {
-            if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
-              if (context_w.charCodeAt(0) < 256) {
-                for (i = 0; i < context_numBits; i++) {
-                  context_data_val = (context_data_val << 1);
-                  if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-                }
-                value = context_w.charCodeAt(0);
-                for (i = 0; i < 8; i++) {
-                  context_data_val = (context_data_val << 1) | (value & 1);
-                  if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-                  value = value >> 1;
-                }
-              } else {
-                value = 1;
-                for (i = 0; i < context_numBits; i++) {
-                  context_data_val = (context_data_val << 1) | value;
-                  if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-                  value = 0;
-                }
-                value = context_w.charCodeAt(0);
-                for (i = 0; i < 16; i++) {
-                  context_data_val = (context_data_val << 1) | (value & 1);
-                  if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-                  value = value >> 1;
-                }
-              }
-              context_enlargeIn--;
-              if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
-              delete context_dictionaryToCreate[context_w];
-            } else {
-              value = context_dictionary[context_w];
-              for (i = 0; i < context_numBits; i++) {
-                context_data_val = (context_data_val << 1) | (value & 1);
-                if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-                value = value >> 1;
-              }
-            }
-            context_enlargeIn--;
-            if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
-          }
-          value = 2;
-          for (i = 0; i < context_numBits; i++) {
-            context_data_val = (context_data_val << 1) | (value & 1);
-            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-            value = value >> 1;
-          }
-          while (true) {
-            context_data_val = (context_data_val << 1);
-            if (context_data_position == bitsPerChar - 1) { context_data.push(getCharFromInt(context_data_val)); break; } else context_data_position++;
-          }
-          return context_data.join('');
-        },
-        _decompress: function(length, resetValue, getNextValue) {
-          let dictionary = [], next, enlargeIn = 4, dictSize = 4, numBits = 3, entry = "", result = [], i, w, bits, resb, maxpower, power, c,
-              data = { val: getNextValue(0), position: resetValue, index: 1 };
-          for (i = 0; i < 3; i += 1) dictionary[i] = i;
-          bits = 0; maxpower = Math.pow(2, 2); power = 1;
-          while (power != maxpower) {
-            resb = data.val & data.position; data.position >>= 1;
-            if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
-            bits |= (resb > 0 ? 1 : 0) * power; power <<= 1;
-          }
-          switch (next = bits) {
-            case 0: bits = 0; maxpower = Math.pow(2, 8); power = 1;
-              while (power != maxpower) { resb = data.val & data.position; data.position >>= 1; if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); } bits |= (resb > 0 ? 1 : 0) * power; power <<= 1; }
-              c = f(bits); break;
-            case 1: bits = 0; maxpower = Math.pow(2, 16); power = 1;
-              while (power != maxpower) { resb = data.val & data.position; data.position >>= 1; if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); } bits |= (resb > 0 ? 1 : 0) * power; power <<= 1; }
-              c = f(bits); break;
-            case 2: return "";
-          }
-          dictionary[3] = c; w = c; result.push(c);
-          while (true) {
-            if (data.index > length) return "";
-            bits = 0; maxpower = Math.pow(2, numBits); power = 1;
-            while (power != maxpower) { resb = data.val & data.position; data.position >>= 1; if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); } bits |= (resb > 0 ? 1 : 0) * power; power <<= 1; }
-            switch (c = bits) {
-              case 0: bits = 0; maxpower = Math.pow(2, 8); power = 1;
-                while (power != maxpower) { resb = data.val & data.position; data.position >>= 1; if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); } bits |= (resb > 0 ? 1 : 0) * power; power <<= 1; }
-                dictionary[dictSize++] = f(bits); c = dictSize - 1; enlargeIn--; break;
-              case 1: bits = 0; maxpower = Math.pow(2, 16); power = 1;
-                while (power != maxpower) { resb = data.val & data.position; data.position >>= 1; if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); } bits |= (resb > 0 ? 1 : 0) * power; power <<= 1; }
-                dictionary[dictSize++] = f(bits); c = dictSize - 1; enlargeIn--; break;
-              case 2: return result.join('');
-            }
-            if (enlargeIn == 0) { enlargeIn = Math.pow(2, numBits); numBits++; }
-            if (dictionary[c]) { entry = dictionary[c]; } else { if (c === dictSize) { entry = w + w.charAt(0); } else { return null; } }
-            result.push(entry);
-            dictionary[dictSize++] = w + entry.charAt(0);
-            enlargeIn--; w = entry;
-            if (enlargeIn == 0) { enlargeIn = Math.pow(2, numBits); numBits++; }
-          }
-        }
-      };
-      return LZ;
-    })();
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
 
-    function encodePayloadUltraCurto(p) {
+    function base64UrlParaBytes(b64url) {
+      let limpo = b64url.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+      while (limpo.length % 4) limpo += "=";
+      const bin = atob(limpo);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function comprimirTextoParaToken(texto) {
+      const utf8Bytes = new TextEncoder().encode(texto);
+      if (typeof CompressionStream !== "undefined") {
+        const cs = new CompressionStream("deflate-raw");
+        const writer = cs.writable.getWriter();
+        writer.write(utf8Bytes);
+        writer.close();
+        const compressedBuf = await new Response(cs.readable).arrayBuffer();
+        return "z1." + bytesParaBase64Url(new Uint8Array(compressedBuf));
+      }
+      return "r1." + bytesParaBase64Url(utf8Bytes);
+    }
+
+    async function descomprimirTokenParaTexto(token) {
+      const limpo = (token || "").replace(/\s+/g, "").trim();
+      if (!limpo) return null;
+
+      if (limpo.startsWith("z1.")) {
+        const compBytes = base64UrlParaBytes(limpo.slice(3));
+        if (typeof DecompressionStream === "undefined") return null;
+        const ds = new DecompressionStream("deflate-raw");
+        const writer = ds.writable.getWriter();
+        writer.write(compBytes);
+        writer.close();
+        const plainBuf = await new Response(ds.readable).arrayBuffer();
+        return new TextDecoder().decode(new Uint8Array(plainBuf));
+      }
+
+      if (limpo.startsWith("r1.")) {
+        const rawBytes = base64UrlParaBytes(limpo.slice(3));
+        return new TextDecoder().decode(rawBytes);
+      }
+
+      return null;
+    }
+
+    async function encodePayloadUltraCurto(p) {
       let fotoCompacta = "";
       if (p.pf && p.pf.startsWith("data:image/")) {
         const m = p.pf.match(/^data:image\/([a-z]+);base64,(.+)$/);
@@ -1384,22 +1218,11 @@
       }).join("\x02");
 
       const bruto = [p.a, p.p || "", fotoCompacta, p.obj || "", p.obs || "", divsStr].join("\x01");
-      return LZString.compressToEncodedURIComponent(bruto);
+      return await comprimirTextoParaToken(bruto);
     }
 
-    function decodePayloadUltraCurto(token) {
-      if (!token || typeof token !== "string") return null;
-      const limpo = token.replace(/\s+/g, "").trim();
-      if (!limpo) return null;
-
-      let decodificado = limpo;
-      try {
-        decodificado = decodeURIComponent(limpo);
-      } catch (e) {
-        decodificado = limpo;
-      }
-
-      const raw = LZString.decompressFromEncodedURIComponent(decodificado);
+    async function decodePayloadUltraCurto(token) {
+      const raw = await descomprimirTokenParaTexto(token);
       if (!raw) return null;
 
       const partes = raw.split("\x01");
@@ -1407,9 +1230,13 @@
 
       let fotoFinal = "";
       if (partes[2]) {
-        const [tipo, b64] = partes[2].split(":");
-        if (b64) {
-          fotoFinal = `data:image/${tipo === 'w' ? 'webp' : 'jpeg'};base64,${b64}`;
+        const idxColon = partes[2].indexOf(":");
+        if (idxColon > 0) {
+          const tipo = partes[2].slice(0, idxColon);
+          const b64 = partes[2].slice(idxColon + 1);
+          if (b64) {
+            fotoFinal = `data:image/${tipo === 'w' ? 'webp' : 'jpeg'};base64,${b64}`;
+          }
         }
       }
 
@@ -1474,17 +1301,20 @@
       return null;
     }
 
-    treinoToken = extrairTokenDaURL();
+    (async function inicializarApp() {
+      treinoToken = extrairTokenDaURL();
 
-    if (treinoToken) {
-      treinoAtualData = decodePayloadUltraCurto(treinoToken);
-      if (treinoAtualData) {
-        iniciarModoAluno(treinoAtualData);
-      } else {
+      if (treinoToken) {
+        treinoAtualData = await decodePayloadUltraCurto(treinoToken);
+        if (treinoAtualData) {
+          iniciarModoAluno(treinoAtualData);
+          return;
+        }
         alert("Link de treino inválido.");
         mostrarTelaLogin();
+        return;
       }
-    } else {
+
       const savedId = sessionStorage.getItem(SESSION_ACTIVE_PROFILE_KEY) || localStorage.getItem(STORAGE_ACTIVE_PROFILE_KEY);
       const encontrado = savedId ? perfisSalvos.find(p => p.id === savedId) : null;
       if (encontrado) {
@@ -1493,7 +1323,7 @@
       } else {
         mostrarTelaLogin();
       }
-    }
+    })();
 
     // ==================== LÓGICA DO PERSONAL ====================
     function iniciarModoPersonal() {
@@ -1531,7 +1361,6 @@
           </button>
         </div>
 
-        <!-- Seletor de Dias da Semana -->
         <div class="mb-3">
           <span class="block text-[11px] text-slate-400 font-semibold mb-1.5"><i class="fa-regular fa-calendar mr-1 text-emerald-400"></i>Dias da semana para este treino:</span>
           <div class="flex flex-wrap gap-1.5 days-selector">
@@ -1539,7 +1368,6 @@
           </div>
         </div>
 
-        <!-- Aquecimento / Observação específica deste dia -->
         <div class="mb-4">
           <input type="text" value="${obsDivisao}" placeholder="Aquecimento / Obs deste dia (opcional - ex: 8 min esteira + mobilidade de ombro)" class="division-obs w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
         </div>
@@ -1693,11 +1521,11 @@
       document.getElementById('btn-whatsapp').href = `https://wa.me/?text=${msgWhats}`;
     }
 
-    async function gerarLink(silent = false) {
+    async function gerarLink() {
       const payload = montarPayloadAtual();
       if (!payload) return null;
 
-      const encoded = encodePayloadUltraCurto(payload);
+      const encoded = await encodePayloadUltraCurto(payload);
       treinoToken = encoded;
       treinoAtualData = payload;
 
@@ -1708,7 +1536,6 @@
       const inputEl = document.getElementById('link-gerado');
       const infoEl = document.getElementById('link-tamanho-info');
       const avisoLongoEl = document.getElementById('link-aviso-longo');
-      const btnGerar = document.getElementById('btn-gerar-link');
 
       inputEl.value = finalUrl;
       infoEl.textContent = `${finalUrl.length} caracteres`;
@@ -1721,28 +1548,7 @@
         avisoLongoEl.classList.add('hidden');
       }
 
-      if (!silent && finalUrl.startsWith('http')) {
-        const origHtml = btnGerar.innerHTML;
-        btnGerar.disabled = true;
-        btnGerar.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Gerando link curto...`;
-        try {
-          const resp = await fetch(`https://is.gd/create.php?format=json&url=${encodeURIComponent(finalUrl)}`);
-          const data = await resp.json();
-          if (data.shorturl) {
-            inputEl.value = data.shorturl;
-            infoEl.textContent = `${data.shorturl.length} caracteres (Link Curto)`;
-            avisoLongoEl.classList.add('hidden');
-            atualizarWhatsappHref(payload.a, data.shorturl);
-          }
-        } catch (e) {
-          // Mantém o link compacto padrão como fallback
-        } finally {
-          btnGerar.disabled = false;
-          btnGerar.innerHTML = origHtml;
-        }
-      }
-
-      return inputEl.value;
+      return finalUrl;
     }
 
     async function encurtarUrlExterna() {
@@ -1770,17 +1576,17 @@
           alert('Não foi possível encurtar agora (tente desmarcar a foto no link).');
         }
       } catch (e) {
-        alert('Falha de conexão ao encurtar. Você já pode usar o link compacto gerado acima!');
+        alert('Falha de conexão ao encurtar. Você já pode usar o link gerado acima!');
       } finally {
         btn.disabled = false;
         btn.innerHTML = originalHtml;
       }
     }
 
-    function visualizarComoAluno() {
+    async function visualizarComoAluno() {
       const payload = montarPayloadAtual();
       if (!payload) return;
-      treinoToken = encodePayloadUltraCurto(payload);
+      treinoToken = await encodePayloadUltraCurto(payload);
       treinoAtualData = payload;
       abaAtiva = 0;
 
@@ -1808,7 +1614,7 @@
       const input = document.getElementById('link-gerado');
       let valor = (input.value || '').trim();
       if (!valor) {
-        const gerado = await gerarLink(true);
+        const gerado = await gerarLink();
         if (!gerado) return;
         valor = gerado.trim();
       }
@@ -1823,7 +1629,7 @@
       alert('Link copiado! Agora é só colar e enviar para o aluno.');
     }
 
-    // ==================== LÓGICA DO ALUNO (CRONÔMETRO, CHECK-IN, CARGA ATUAL/ANTERIOR E PROGRESSO) ====================
+    // ==================== LÓGICA DO ALUNO ====================
     function getFichaStorageId() {
       const base = (treinoAtualData ? `${treinoAtualData.a}_${treinoAtualData.p}` : 'local').replace(/\s+/g, '_');
       return `${base}_${(treinoToken || 'local').slice(0, 16)}`;
@@ -1841,7 +1647,6 @@
       return `${(exNome || 'ex').trim().toLowerCase()}_${exIdx}`;
     }
 
-    // Promove as cargas atuais da divisão para "anterior" ao iniciar um novo treino
     function promoverCargasParaAnterior(divIdx) {
       const divObj = treinoAtualData?.div?.[divIdx];
       if (!divObj) return;
@@ -1861,7 +1666,6 @@
       localStorage.setItem(atualKey, JSON.stringify({}));
     }
 
-    // Cronômetro de Duração do Treino (baseado no relógio real + persistência)
     let workoutSeconds = 0;
     let workoutRunning = false;
     let workoutInterval = null;
@@ -1964,7 +1768,6 @@
       }
     });
 
-    // Check-in Simples de Frequência Semanal
     function getWeekKey() {
       const now = new Date();
       const day = now.getDay();
@@ -2065,7 +1868,6 @@
       const idxHoje = data.div.findIndex(d => Array.isArray(d.dias) && d.dias.includes(hojeStr));
       abaAtiva = idxHoje >= 0 ? idxHoje : 0;
 
-      // Se a divisão já estava 100% concluída em outro dia, promove cargas ao abrir em um novo dia
       const keyPrefix = (treinoToken || 'local').slice(0, 20);
       const checkSalvos = JSON.parse(localStorage.getItem(`check_${keyPrefix}_${abaAtiva}`) || '{}');
       const totalExAba = data.div[abaAtiva]?.e?.length || 0;
@@ -2149,7 +1951,6 @@
       cargasAtuais[k] = valor;
       localStorage.setItem(atualKey, JSON.stringify(cargasAtuais));
 
-      // Atualiza o badge "Anterior" ao concluir a digitação (onchange) ou se ainda não havia valor salvo
       if ((atualizarAnteriorAgora || !cargasAnteriores[k]) && limpo !== '') {
         cargasAnteriores[k] = limpo;
         localStorage.setItem(anteriorKey, JSON.stringify(cargasAnteriores));
@@ -2269,7 +2070,7 @@
       renderizarExercicios(abaAtiva);
     }
 
-    // ==================== CRONÔMETRO DE DESCANSO COM AJUSTE FINO E ALERTA SONORO ====================
+    // ==================== CRONÔMETRO DE DESCANSO ====================
     let timerInterval = null;
     let timerRestante = 60;
     let timerPausado = false;
