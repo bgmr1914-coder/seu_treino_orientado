@@ -12,6 +12,32 @@
     .glass { background: rgba(30, 41, 59, 0.88); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.08); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding-bottom: 0 !important;
+      }
+      .glass {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #student-view {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      #view-exercicios .glass {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen pb-28">
@@ -103,7 +129,7 @@
     <div class="bg-slate-900 border border-slate-700 w-full max-w-2xl rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="p-4 border-b border-slate-800 flex items-center justify-between">
         <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Banco de Exercícios com Animação</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Banco Expandido de Exercícios com Animação</span>
           <h3 class="text-lg font-extrabold text-white">Escolher Exercício</h3>
         </div>
         <button onclick="fecharBiblioteca()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
@@ -114,7 +140,7 @@
       <div class="p-4 space-y-2.5 bg-slate-900/95 border-b border-slate-800">
         <div class="relative">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-          <input id="lib-search" oninput="filtrarBiblioteca()" type="text" placeholder="Buscar exercício (ex: Supino, Agachamento, Puxada...)" class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+          <input id="lib-search" oninput="filtrarBiblioteca()" type="text" placeholder="Buscar exercício (ex: Supino, Agachamento, Puxada, Tríceps...)" class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
         </div>
         <div>
           <span class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Grupo Muscular</span>
@@ -325,7 +351,7 @@
 
   <!-- ==================== 3. MODO ALUNO (VISUALIZADOR) ==================== -->
   <div id="student-view" class="hidden max-w-xl mx-auto p-4">
-    <div id="preview-bar" class="hidden mb-3 bg-sky-500/15 border border-sky-500/40 rounded-xl px-3.5 py-2 flex items-center justify-between text-xs">
+    <div id="preview-bar" class="hidden no-print mb-3 bg-sky-500/15 border border-sky-500/40 rounded-xl px-3.5 py-2 flex items-center justify-between text-xs">
       <span class="text-sky-300 font-medium"><i class="fa-solid fa-eye mr-1"></i> Visualizando ficha como aluno</span>
       <button onclick="voltarParaEditor()" class="bg-sky-500 text-slate-950 font-extrabold px-3 py-1 rounded-lg">
         Voltar ao Editor
@@ -333,7 +359,7 @@
     </div>
 
     <div class="glass rounded-2xl p-5 mb-4 relative overflow-hidden">
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-3.5 min-w-0">
           <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border-2 border-emerald-500/50 flex items-center justify-center shrink-0 shadow-lg">
             <i class="fa-solid fa-user-tie text-emerald-400 text-2xl"></i>
@@ -345,9 +371,14 @@
           </div>
         </div>
 
-        <button onclick="resetarCheckboxes()" title="Zerar treino de hoje e consolidar cargas" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl border border-slate-700 shrink-0">
-          <i class="fa-solid fa-rotate-right mr-1"></i> Zerar
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0 no-print">
+          <button type="button" onclick="salvarTreinoPDF()" title="Salvar ou imprimir treino em PDF" class="text-xs bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 font-bold px-3 py-2 rounded-xl transition">
+            <i class="fa-solid fa-file-pdf mr-1"></i> PDF
+          </button>
+          <button onclick="resetarCheckboxes()" title="Zerar treino de hoje e consolidar cargas" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl border border-slate-700">
+            <i class="fa-solid fa-rotate-right mr-1"></i> Zerar
+          </button>
+        </div>
       </div>
       <div class="mt-3.5 pt-3 border-t border-slate-800/80 flex flex-wrap gap-2 text-xs">
         <span id="view-objetivo" class="hidden bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full font-medium"></span>
@@ -356,7 +387,7 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 no-print">
       <div class="glass rounded-2xl p-3.5 border border-slate-700/80 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
@@ -391,10 +422,10 @@
       </div>
     </div>
 
-    <div id="view-tabs" class="flex gap-2 overflow-x-auto pb-2 mb-3 no-scrollbar"></div>
+    <div id="view-tabs" class="flex gap-2 overflow-x-auto pb-2 mb-3 no-scrollbar no-print"></div>
     <div id="view-div-obs" class="hidden mb-3 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3.5 py-2.5 text-xs text-amber-200"></div>
 
-    <div class="glass rounded-2xl p-3.5 mb-4 border border-slate-700/70">
+    <div class="glass rounded-2xl p-3.5 mb-4 border border-slate-700/70 no-print">
       <div class="flex items-center justify-between text-xs mb-1.5">
         <span class="font-bold text-slate-300">Progresso do Treino</span>
         <span id="progress-text" class="font-extrabold text-emerald-400">0 de 0 concluídos • 0%</span>
@@ -404,7 +435,7 @@
       </div>
     </div>
 
-    <div id="treino-concluido-card" class="hidden mb-4 bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-sky-500/20 border border-emerald-500/50 rounded-2xl p-4 text-center space-y-2 shadow-lg">
+    <div id="treino-concluido-card" class="hidden no-print mb-4 bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-sky-500/20 border border-emerald-500/50 rounded-2xl p-4 text-center space-y-2 shadow-lg">
       <div class="text-2xl">🏆💪</div>
       <h3 class="text-base font-extrabold text-white">Treino Concluído!</h3>
       <p id="treino-concluido-resumo" class="text-xs text-slate-200">Parabéns por finalizar todos os exercícios de hoje!</p>
@@ -417,7 +448,7 @@
 
     <div id="view-exercicios" class="space-y-4"></div>
 
-    <div class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[95%] max-w-md glass rounded-2xl p-2.5 sm:p-3 shadow-2xl border border-slate-700 flex items-center justify-between gap-2 z-40">
+    <div class="no-print fixed bottom-3 left-1/2 -translate-x-1/2 w-[95%] max-w-md glass rounded-2xl p-2.5 sm:p-3 shadow-2xl border border-slate-700 flex items-center justify-between gap-2 z-40">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold shrink-0">
           <i class="fa-solid fa-stopwatch text-base"></i>
@@ -1115,10 +1146,11 @@
       reader.readAsText(file);
     }
 
-    // ==================== BASE DE DADOS AMPLIADA DE EXERCÍCIOS + ANIMAÇÕES ====================
+    // ==================== BIBLIOTECA EXPANDIDA DE EXERCÍCIOS + ANIMAÇÕES ====================
     const CDN_BASE = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/";
 
     const EXERCICIOS_DB = [
+      // PEITO
       { id: "p1", nome: "Supino Reto com Barra", musculo: "Peito", equip: "Barra", folder: "Barbell_Bench_Press_-_Medium_Grip", dica: "Mantenha as escápulas retraídas, pés firmes no chão e desça a barra controlada até a linha média do peitoral." },
       { id: "p2", nome: "Supino Inclinado com Halteres", musculo: "Peito", equip: "Halteres", folder: "Incline_Dumbbell_Press", dica: "Banco inclinado a 30-45°. Desça os halteres alongando o peitoral superior e empurre sem bater os pesos no topo." },
       { id: "p3", nome: "Supino Reto com Halteres", musculo: "Peito", equip: "Halteres", folder: "Dumbbell_Bench_Press", dica: "Maior amplitude de movimento que a barra. Mantenha os cotovelos levemente fechados (cerca de 45° do tronco)." },
@@ -1127,6 +1159,11 @@
       { id: "p6", nome: "Crossover Polia Alta", musculo: "Peito", equip: "Polia", folder: "Cable_Crossover", dica: "Incline levemente o tronco à frente e feche os braços em direção à linha da cintura." },
       { id: "p7", nome: "Flexão de Braços (Push-up)", musculo: "Peito", equip: "Peso Corporal", folder: "Pushups", dica: "Corpo alinhado da cabeça aos calcanhares, abdômen contraído e cotovelos apontando para trás." },
       { id: "p8", nome: "Supino Inclinado com Barra", musculo: "Peito", equip: "Barra", folder: "Barbell_Incline_Bench_Press_-_Medium_Grip", dica: "Desça a barra na parte superior do peitoral mantendo os cotovelos sob controle." },
+      { id: "p9", nome: "Supino Declinado com Barra", musculo: "Peito", equip: "Barra", folder: "Decline_Barbell_Bench_Press", dica: "Foco maior na porção inferior do peitoral, mantendo os pés bem encaixados no suporte." },
+      { id: "p10", nome: "Crucifixo Inclinado com Halteres", musculo: "Peito", equip: "Halteres", folder: "Incline_Dumbbell_Flyes", dica: "Abra os halteres com cotovelos levemente flexionados sem perder a tensão no peitoral superior." },
+      { id: "p11", nome: "Paralelas para Peitoral (Dips)", musculo: "Peito", equip: "Peso Corporal", folder: "Dips_-_Chest_Version", dica: "Incline levemente o tronco à frente e abra os cotovelos para enfatizar o peitoral." },
+
+      // COSTAS
       { id: "c1", nome: "Puxada Frontal Aberta (Pulley)", musculo: "Costas", equip: "Polia", folder: "Wide-Grip_Lat_Pulldown", dica: "Estufe o peito, puxe a barra em direção à parte superior do peitoral trazendo os cotovelos para baixo." },
       { id: "c2", nome: "Puxada Triângulo (Pegada Neutra)", musculo: "Costas", equip: "Polia", folder: "Close-Grip_Front_Lat_Pulldown", dica: "Mantenha o tronco firme e puxe o triângulo até o esterno focando na contração do dorsal." },
       { id: "c3", nome: "Remada Curvada com Barra", musculo: "Costas", equip: "Barra", folder: "Bent_Over_Barbell_Row", dica: "Coluna neutra e preservada, tronco inclinado. Puxe a barra em direção ao umbigo." },
@@ -1134,6 +1171,11 @@
       { id: "c5", nome: "Remada Baixa Sentado (Triângulo)", musculo: "Costas", equip: "Polia", folder: "Seated_Cable_Rows", dica: "Evite balançar o tronco. Estenda bem os braços na ida e feche as escápulas na puxada." },
       { id: "c6", nome: "Barra Fixa (Pull-up)", musculo: "Costas", equip: "Peso Corporal", folder: "Pullups", dica: "Inicie o movimento deprimindo os ombros e suba até passar o queixo da barra." },
       { id: "c7", nome: "Pulldown Braços Estendidos", musculo: "Costas", equip: "Polia", folder: "Straight-Arm_Pulldown", dica: "Braços quase estendidos, desça a barra até a coxa isolando o grande dorsal." },
+      { id: "c8", nome: "Remada em Pé na Polia Baixa", musculo: "Costas", equip: "Polia", folder: "Standing_Cable_Rows", dica: "Mantenha joelhos levemente semiflexionados e puxe a barra em direção ao abdômen." },
+      { id: "c9", nome: "Levantamento Terra com Barra", musculo: "Costas", equip: "Barra", folder: "Barbell_Deadlift", dica: "Barra rente às canelas, coluna neutra e estenda quadril e joelhos de forma coordenada." },
+      { id: "c10", nome: "Remada Invertida (Barra Baixa)", musculo: "Costas", equip: "Peso Corporal", folder: "Inverted_Row", dica: "Corpo firme como prancha e puxe o peito em direção à barra." },
+
+      // PERNAS
       { id: "l1", nome: "Agachamento Livre com Barra", musculo: "Pernas", equip: "Barra", folder: "Barbell_Full_Squat", dica: "Pés na largura dos ombros, joelhos acompanham a ponta dos pés, desça mantendo o tronco firme." },
       { id: "l2", nome: "Leg Press 45°", musculo: "Pernas", equip: "Máquina", folder: "Leg_Press", dica: "Não trave os joelhos na extensão máxima e não tire o quadril do encosto na descida." },
       { id: "l3", nome: "Cadeira Extensora", musculo: "Pernas", equip: "Máquina", folder: "Leg_Extensions", dica: "Alinhe o eixo da máquina com o joelho. Suba até estender completamente e segure 1 segundo." },
@@ -1143,6 +1185,11 @@
       { id: "l7", nome: "Elevação Pélvica com Barra", musculo: "Pernas", equip: "Barra", folder: "Barbell_Hip_Thrust", dica: "Apoie a base das escápulas no banco, suba o quadril contraindo fortemente os glúteos no topo." },
       { id: "l8", nome: "Panturrilha em Pé", musculo: "Pernas", equip: "Máquina", folder: "Standing_Calf_Raises", dica: "Amplitude máxima: desça bem o calcanhar alongando e suba na ponta dos pés segurando 1 segundo." },
       { id: "l9", nome: "Cadeira Flexora Sentado", musculo: "Pernas", equip: "Máquina", folder: "Seated_Leg_Curl", dica: "Ajuste o apoio sobre as coxas e puxe os calcanhares até o máximo da amplitude." },
+      { id: "l10", nome: "Agachamento Goblet com Halter", musculo: "Pernas", equip: "Halteres", folder: "Goblet_Squat", dica: "Segure o halter próximo ao peito e desça mantendo os cotovelos entre os joelhos." },
+      { id: "l11", nome: "Stiff com Halteres", musculo: "Pernas", equip: "Halteres", folder: "Stiff-Legged_Dumbbell_Deadlift", dica: "Desça os halteres rente às pernas sentindo o alongamento dos posteriores de coxa." },
+      { id: "l12", nome: "Panturrilha Sentado", musculo: "Pernas", equip: "Máquina", folder: "Seated_Calf_Raise", dica: "Foco maior no sóleo; faça pausa de 1 segundo no alongamento e na contração." },
+
+      // OMBROS
       { id: "o1", nome: "Desenvolvimento com Halteres", musculo: "Ombros", equip: "Halteres", folder: "Dumbbell_Shoulder_Press", dica: "Empurre os halteres acima da cabeça sem arquear excessivamente a lombar." },
       { id: "o2", nome: "Desenvolvimento Militar com Barra", musculo: "Ombros", equip: "Barra", folder: "Standing_Military_Press", dica: "Abdômen e glúteos contraídos para estabilizar o tronco enquanto empurra a barra." },
       { id: "o3", nome: "Elevação Lateral com Halteres", musculo: "Ombros", equip: "Halteres", folder: "Side_Lateral_Raise", dica: "Suba os braços até a linha dos ombros com cotovelos levemente flexionados, sem dar impulso." },
@@ -1150,19 +1197,33 @@
       { id: "o5", nome: "Elevação Frontal com Halteres", musculo: "Ombros", equip: "Halteres", folder: "Front_Dumbbell_Raise", dica: "Eleve o peso à frente até a altura dos olhos controlando a descida." },
       { id: "o6", nome: "Crucifixo Inverso (Posterior de Ombro)", musculo: "Ombros", equip: "Halteres", folder: "Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench", dica: "Tronco inclinado, abra os braços focando na parte de trás dos ombros." },
       { id: "o7", nome: "Face Pull na Polia", musculo: "Ombros", equip: "Polia", folder: "Face_Pull", dica: "Puxe a corda em direção à testa abrindo os cotovelos para trabalhar posterior de ombro e manguito." },
+      { id: "o8", nome: "Remada Alta com Barra", musculo: "Ombros", equip: "Barra", folder: "Upright_Barbell_Row", dica: "Eleve a barra rente ao corpo guiando pelos cotovelos até a altura do peito/ombros." },
+      { id: "o9", nome: "Desenvolvimento Arnold", musculo: "Ombros", equip: "Halteres", folder: "Arnold_Dumbbell_Press", dica: "Gire os punhos durante a subida para trabalhar as cabeças anterior e lateral do deltoide." },
+
+      // BÍCEPS
       { id: "b1", nome: "Rosca Direta com Barra", musculo: "Bíceps", equip: "Barra", folder: "Barbell_Curl", dica: "Cotovelos fixos ao lado do corpo, suba a barra sem balançar o tronco." },
       { id: "b2", nome: "Rosca Alternada com Halteres", musculo: "Bíceps", equip: "Halteres", folder: "Dumbbell_Alternate_Bicep_Curl", dica: "Gire o punho (supinação) durante a subida para ativação máxima do bíceps." },
       { id: "b3", nome: "Rosca Martelo com Halteres", musculo: "Bíceps", equip: "Halteres", folder: "Alternate_Hammer_Curl", dica: "Pegada neutra (palmas voltadas uma para a outra), excelente para braquial e antebraço." },
       { id: "b4", nome: "Rosca Scott", musculo: "Bíceps", equip: "Barra", folder: "Preacher_Curl", dica: "Apoie bem os tríceps no banco Scott, evitando roubar com os ombros." },
       { id: "b5", nome: "Rosca na Polia Baixa", musculo: "Bíceps", equip: "Polia", folder: "Cable_Hammer_Curls_-_Rope_Attachment", dica: "Tensão contínua do início ao fim da repetição." },
+      { id: "b6", nome: "Rosca Concentrada", musculo: "Bíceps", equip: "Halteres", folder: "Concentration_Curls", dica: "Cotovelo apoiado na parte interna da coxa, suba o halter com foco total na contração." },
+      { id: "b7", nome: "Rosca Inclinada no Banco", musculo: "Bíceps", equip: "Halteres", folder: "Incline_Dumbbell_Curl", dica: "Deixe os braços alongarem atrás do tronco para enfatizar a cabeça longa do bíceps." },
+
+      // TRÍCEPS
       { id: "t1", nome: "Tríceps Pulley Corda", musculo: "Tríceps", equip: "Polia", folder: "Triceps_Pushdown_-_Rope_Attachment", dica: "Cotovelos colados ao tronco; abra as pontas da corda no final da extensão." },
       { id: "t2", nome: "Tríceps Pulley Barra Reta", musculo: "Tríceps", equip: "Polia", folder: "Triceps_Pushdown", dica: "Mantenha os punhos firmes e estenda totalmente os cotovelos." },
       { id: "t3", nome: "Tríceps Testa com Barra", musculo: "Tríceps", equip: "Barra", folder: "Lying_Triceps_Press", dica: "Flexione apenas os cotovelos levando a barra em direção à testa e estenda." },
       { id: "t4", nome: "Tríceps Francês com Halter", musculo: "Tríceps", equip: "Halteres", folder: "Standing_Dumbbell_Triceps_Extension", dica: "Mantenha os cotovelos apontados para cima alongando bem a cabeça longa do tríceps." },
       { id: "t5", nome: "Mergulho no Banco", musculo: "Tríceps", equip: "Peso Corporal", folder: "Bench_Dips", dica: "Desça o quadril próximo ao banco até formar 90° nos cotovelos e empurre." },
+      { id: "t6", nome: "Tríceps Coice com Halter", musculo: "Tríceps", equip: "Halteres", folder: "Tricep_Kickback", dica: "Tronco inclinado e cotovelo alto; estenda o antebraço para trás segurando no final." },
+      { id: "t7", nome: "Tríceps Testa com Halteres", musculo: "Tríceps", equip: "Halteres", folder: "Lying_Triceps_Extension", dica: "Desça os halteres ao lado da cabeça com controle e estenda sem travar os ombros." },
+
+      // ABDÔMEN
       { id: "a1", nome: "Abdominal Supra no Solo", musculo: "Abdômen", equip: "Peso Corporal", folder: "Crunches", dica: "Tire apenas as escápulas do chão soltando o ar na contração." },
       { id: "a2", nome: "Abdominal Infra (Elevação de Pernas)", musculo: "Abdômen", equip: "Peso Corporal", folder: "Flat_Bench_Lying_Leg_Raise", dica: "Mantenha a lombar apoiada no banco/solo durante a descida das pernas." },
-      { id: "a3", nome: "Prancha Isométrica", musculo: "Abdômen", equip: "Peso Corporal", folder: "Plank", dica: "Contraia abdômen e glúteos mantendo o corpo reto como uma tábua." }
+      { id: "a3", nome: "Prancha Isométrica", musculo: "Abdômen", equip: "Peso Corporal", folder: "Plank", dica: "Contraia abdômen e glúteos mantendo o corpo reto como uma tábua." },
+      { id: "a4", nome: "Abdominal Bicicleta", musculo: "Abdômen", equip: "Peso Corporal", folder: "Air_Bike", dica: "Leve o cotovelo em direção ao joelho oposto alternando com controle." },
+      { id: "a5", nome: "Abdominal na Polia (Crunch)", musculo: "Abdômen", equip: "Polia", folder: "Cable_Crunch", dica: "Flexione o tronco para baixo contraindo o abdômen sem puxar apenas com os braços." }
     ];
 
     const MUSCULOS = ["Todos", "Peito", "Costas", "Pernas", "Ombros", "Bíceps", "Tríceps", "Abdômen"];
@@ -1400,7 +1461,6 @@
         return [d.t, diasBitmask, exsStr, d.od || ""].join("\x03");
       }).join("\x02");
 
-      // Payload compacto sem foto e sem telefone do aluno
       const bruto = [p.a, p.p || "", p.obj || "", p.obs || "", divsStr, p.val || ""].join("\x01");
       return await comprimirTextoParaToken(bruto);
     }
@@ -1412,7 +1472,6 @@
       const partes = raw.split("\x01");
       if (!partes || partes.length < 5) return null;
 
-      // Compatibilidade com links anteriores (7 partes com foto no índice 2) e novos (6 partes sem foto)
       const formatoComFoto = partes.length >= 7;
       const obj = formatoComFoto ? (partes[3] || "") : (partes[2] || "");
       const obs = formatoComFoto ? (partes[4] || "") : (partes[3] || "");
@@ -1852,6 +1911,11 @@
     }
 
     // ==================== LÓGICA DO ALUNO ====================
+    function salvarTreinoPDF() {
+      pararAnimacaoAtiva();
+      window.print();
+    }
+
     function getFichaStorageId() {
       const base = (treinoAtualData ? `${treinoAtualData.a}_${treinoAtualData.p}` : 'local').replace(/\s+/g, '_');
       return `${base}_${(treinoToken || 'local').slice(0, 16)}`;
@@ -2229,7 +2293,7 @@
         }
 
         const animInlineHtml = dbEx ? `
-          <div class="mt-3.5 bg-white rounded-2xl overflow-hidden border border-slate-700/60 shadow-inner">
+          <div class="no-print mt-3.5 bg-white rounded-2xl overflow-hidden border border-slate-700/60 shadow-inner">
             <div onclick="toggleAnimacaoCard('${cardKey}', '${dbEx.folder}')" class="relative flex items-center justify-center p-2 bg-white cursor-pointer select-none">
               <img id="anim-img-${cardKey}" data-folder="${dbEx.folder}" src="${CDN_BASE}${dbEx.folder}/0.jpg" alt="${ex.n}" class="w-full max-h-60 sm:max-h-64 object-contain">
               
@@ -2255,7 +2319,7 @@
 
         card.innerHTML = `
           <div class="flex items-start gap-3">
-            <input type="checkbox" ${feito ? 'checked' : ''} onchange="toggleCheck(${divIdx}, ${exIdx}, this.checked)" class="mt-1 w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0">
+            <input type="checkbox" ${feito ? 'checked' : ''} onchange="toggleCheck(${divIdx}, ${exIdx}, this.checked)" class="no-print mt-1 w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0">
             <div class="flex-1 min-w-0">
               <h3 class="font-extrabold text-base sm:text-lg ${feito ? 'line-through text-slate-400' : 'text-white'}">${ex.n}</h3>
               <div class="flex flex-wrap items-center gap-1.5 mt-2 text-xs font-semibold">
