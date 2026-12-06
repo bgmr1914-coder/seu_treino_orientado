@@ -42,6 +42,63 @@
 </head>
 <body class="min-h-screen pb-28">
 
+  <!-- ==================== 0. PAINEL GERADOR DE CHAVES (?admin=1) ==================== -->
+  <div id="admin-view" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="glass w-full max-w-lg rounded-3xl p-6 sm:p-8 border border-amber-500/40 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Administração</span>
+          <h1 class="text-xl font-extrabold text-white"><i class="fa-solid fa-shield-halved text-amber-400 mr-1.5"></i>Gerador de Chaves SHA-256</h1>
+        </div>
+        <button type="button" onclick="sairModoAdmin()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-xl">
+          Voltar ao Login
+        </button>
+      </div>
+
+      <div id="admin-auth-box" class="space-y-3">
+        <p class="text-xs text-slate-400">Digite a senha mestre para liberar o gerador de códigos mascarados (senha padrão inicial: <code class="text-amber-300">ADMIN2026</code>).</p>
+        <input id="admin-master-input" type="password" placeholder="Senha Mestre" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+        <button type="button" onclick="desbloquearAdmin()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition">
+          Desbloquear Gerador
+        </button>
+      </div>
+
+      <div id="admin-generator-box" class="hidden space-y-4">
+        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <span class="block text-xs font-bold text-emerald-400 uppercase tracking-wider">1. Criar Acesso para Novo Personal</span>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Nome / Consultoria Autorizada *</label>
+            <input id="admin-gen-nome" type="text" placeholder="Ex: Team Bruno Personal" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Chave de Acesso Criada por Você *</label>
+            <input id="admin-gen-chave" type="text" placeholder="Ex: BRUNO2026" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <button type="button" onclick="gerarLinhaChaveAdmin()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs transition">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Gerar Código Mascarado
+          </button>
+        </div>
+
+        <div id="admin-output-wrapper" class="hidden space-y-2">
+          <label class="block text-xs font-bold text-amber-300">2. Copie e cole dentro de <code>CHAVES_AUTORIZADAS</code> no GitHub:</label>
+          <textarea id="admin-output-code" rows="2" readonly class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-mono text-emerald-300"></textarea>
+          <button type="button" onclick="copiarCodigoAdmin()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-2 rounded-xl">
+            <i class="fa-regular fa-copy mr-1"></i> Copiar Linha
+          </button>
+        </div>
+
+        <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+          <span class="block text-[11px] font-bold text-slate-400 uppercase">Trocar Senha Mestre (Opcional)</span>
+          <div class="flex gap-2">
+            <input id="admin-new-master" type="text" placeholder="Nova senha mestre" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white">
+            <button type="button" onclick="gerarHashSenhaMestre()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs px-3 rounded-xl whitespace-nowrap">Gerar Hash</button>
+          </div>
+          <input id="admin-master-hash-out" type="text" readonly class="hidden w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-300">
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 1. TELA DE ACESSO / PERFIS DO PERSONAL ==================== -->
   <div id="login-view" class="hidden min-h-screen flex items-center justify-center p-4">
     <div class="glass w-full max-w-md rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl">
@@ -49,78 +106,60 @@
         <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 border-2 border-emerald-500/40 mx-auto flex items-center justify-center mb-3 shadow-lg">
           <i class="fa-solid fa-dumbbell text-emerald-400 text-2xl"></i>
         </div>
-        <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">Área do Treinador</span>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">Área Licenciada</span>
         <h1 class="text-2xl font-extrabold text-white mt-0.5">Acesso do Personal</h1>
-        <p class="text-xs text-slate-400 mt-1">Selecione seu perfil salvo ou crie um novo treinador</p>
+        <p class="text-xs text-slate-400 mt-1">Entre com seu nome cadastrado e chave de acesso</p>
       </div>
 
+      <!-- Acessos já salvos neste aparelho -->
       <div id="perfis-salvos-wrapper" class="hidden mb-5">
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Perfis neste aparelho</label>
+        <div class="flex items-center justify-between mb-2">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Perfis salvos neste aparelho</label>
+          <span class="text-[10px] text-emerald-400">Toque para entrar</span>
+        </div>
         <div id="perfis-lista" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
       </div>
 
-      <form id="form-login-perfil" onsubmit="fazerLoginPerfil(event)" class="hidden space-y-4 bg-slate-950/70 border border-slate-800 rounded-2xl p-4 mb-4">
-        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-user-tie"></i>
-            </div>
-            <div class="min-w-0">
-              <span class="text-[10px] text-slate-400 block">Entrando como</span>
-              <strong id="login-selected-nome" class="text-sm text-white truncate block">Personal</strong>
-            </div>
-          </div>
-          <button type="button" onclick="excluirPerfilSelecionado()" class="text-xs text-slate-500 hover:text-red-400 px-2 py-1" title="Excluir perfil">
-            <i class="fa-solid fa-trash"></i>
-          </button>
+      <!-- Formulário Principal: Nome + Chave de Acesso -->
+      <form id="form-acesso-chave" onsubmit="validarEntradaComChave(event)" class="space-y-4 bg-slate-950/75 border border-slate-800 rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Validar Credenciais</span>
+          <button id="btn-voltar-perfis-salvos" type="button" onclick="alternarFormChave(false)" class="hidden text-xs text-slate-400 hover:text-white">Ver salvos</button>
         </div>
 
         <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs text-slate-300 font-semibold">PIN de Acesso</label>
-            <button type="button" onclick="redefinirPinEsquecido()" class="text-[11px] text-amber-400 hover:underline">Esqueci meu PIN</button>
-          </div>
+          <label class="block text-xs text-slate-300 font-semibold mb-1">Nome / Consultoria Cadastrada *</label>
           <div class="relative">
-            <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-            <input id="login-pin" type="password" inputmode="numeric" placeholder="Digite o PIN deste perfil" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500">
+            <i class="fa-solid fa-user-tie absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+            <input id="auth-nome" type="text" required placeholder="Ex: Team Bruno Personal" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
           </div>
-          <p id="login-erro" class="hidden text-xs text-red-400 mt-1.5"><i class="fa-solid fa-circle-exclamation mr-1"></i>PIN incorreto.</p>
         </div>
 
+        <div>
+          <label class="block text-xs text-slate-300 font-semibold mb-1">Chave de Acesso *</label>
+          <div class="relative">
+            <i class="fa-solid fa-key absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+            <input id="auth-chave" type="password" required placeholder="Digite sua chave individual" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <p id="auth-erro" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2">
+          <i class="fa-solid fa-circle-exclamation mr-1"></i>Nome ou Chave de Acesso inválidos. Confira exatamente como foi enviado.
+        </p>
+
         <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
-          <input id="login-lembrar" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded">
-          Manter conectado neste aparelho
+          <input id="auth-salvar-aparelho" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded">
+          Salvar dados deste acesso neste aparelho
         </label>
 
         <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3 rounded-xl transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
-          <i class="fa-solid fa-right-to-bracket"></i> Entrar no Painel
+          <i class="fa-solid fa-right-to-bracket"></i> Validar e Entrar
         </button>
       </form>
 
-      <button id="btn-abrir-novo-perfil" type="button" onclick="mostrarFormNovoPerfil(true)" class="w-full py-3 rounded-xl border-2 border-dashed border-slate-700 hover:border-emerald-500 text-slate-300 hover:text-emerald-400 font-bold text-xs transition flex items-center justify-center gap-2">
-        <i class="fa-solid fa-user-plus"></i> Cadastrar Novo Perfil de Personal
+      <button id="btn-abrir-outro-acesso" type="button" onclick="alternarFormChave(true)" class="hidden w-full mt-3 py-3 rounded-xl border-2 border-dashed border-slate-700 hover:border-emerald-500 text-slate-300 hover:text-emerald-400 font-bold text-xs transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-key"></i> Entrar com Outra Chave / Outro Perfil
       </button>
-
-      <form id="form-novo-perfil" onsubmit="criarNovoPerfil(event)" class="hidden space-y-3.5 bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Novo Perfil de Treinador</span>
-          <button id="btn-cancelar-novo-perfil" type="button" onclick="mostrarFormNovoPerfil(false)" class="text-xs text-slate-400 hover:text-white">Cancelar</button>
-        </div>
-
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Nome / Consultoria *</label>
-          <input id="novo-perfil-nome" type="text" required placeholder="Ex: Team Bruno Personal" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-        </div>
-
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Crie um PIN (mín. 4 números) *</label>
-          <input id="novo-perfil-pin" type="password" inputmode="numeric" required minlength="4" placeholder="Ex: 1234" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-        </div>
-
-        <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm transition">
-          Salvar Perfil e Entrar
-        </button>
-      </form>
     </div>
   </div>
 
@@ -153,6 +192,34 @@
       </div>
 
       <div id="lib-list" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL / SUB-PERFIS POR ACADEMIA ==================== -->
+  <div id="subprofiles-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Organização por Local / Academia</span>
+          <h3 class="text-lg font-extrabold text-white">Meus Perfis de Trabalho</h3>
+        </div>
+        <button onclick="fecharModalSubperfis()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 flex-1">
+        <p class="text-xs text-slate-400">Crie perfis separados para cada academia ou consultoria que você atende. Cada perfil guarda sua própria lista de alunos recentes.</p>
+
+        <div class="flex gap-2">
+          <input id="novo-subperfil-nome" type="text" placeholder="Ex: Bruno - Academia Smart" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+          <button type="button" onclick="criarSubperfilAcademia()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 rounded-xl whitespace-nowrap">
+            + Criar
+          </button>
+        </div>
+
+        <div id="subperfis-lista" class="space-y-2"></div>
+      </div>
     </div>
   </div>
 
@@ -202,24 +269,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL / ALTERAR PIN ==================== -->
-  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-extrabold text-white"><i class="fa-solid fa-key text-emerald-400 mr-1.5"></i>Alterar PIN do Perfil</h3>
-        <button onclick="fecharModalPin()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div>
-        <label class="block text-xs text-slate-400 mb-1">Novo PIN (mínimo 4 números)</label>
-        <input id="alterar-pin-input" type="password" inputmode="numeric" placeholder="Digite o novo PIN" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
-      </div>
-      <div class="flex gap-2">
-        <button type="button" onclick="fecharModalPin()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs py-2.5 rounded-xl">Cancelar</button>
-        <button type="button" onclick="salvarNovoPinPerfil()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl">Salvar Novo PIN</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== 2. MODO PERSONAL (CRIADOR) ==================== -->
   <div id="builder-view" class="hidden max-w-3xl mx-auto p-4 sm:p-6">
     <header class="glass rounded-2xl p-4 sm:p-5 mb-5 flex flex-wrap items-center justify-between gap-3 border border-slate-700/80">
@@ -229,16 +278,19 @@
         </div>
 
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Treinador Ativo</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400"><i class="fa-solid fa-circle-check mr-1"></i>Licença Ativa</span>
             <span id="rascunho-status-badge" class="hidden text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full">
               <i class="fa-solid fa-cloud-check text-emerald-400 mr-1"></i>Rascunho salvo
             </span>
           </div>
           <h1 id="builder-personal-titulo" class="text-lg sm:text-2xl font-extrabold text-white truncate">Personal Trainer</h1>
-          <div class="flex flex-wrap items-center gap-2 mt-0.5">
-            <button type="button" onclick="abrirModalPin()" class="text-[11px] text-amber-400 hover:underline font-semibold">
-              <i class="fa-solid fa-key mr-1"></i>Alterar PIN
+          <div class="flex flex-wrap items-center gap-3 mt-0.5">
+            <button type="button" onclick="abrirModalSubperfis()" class="text-[11px] text-sky-400 hover:underline font-semibold">
+              <i class="fa-solid fa-building mr-1"></i>Academias / Perfis
+            </button>
+            <button type="button" onclick="salvarAcessoAtualNoAparelho()" id="btn-salvar-acesso-rapido" class="text-[11px] text-emerald-400 hover:underline font-semibold">
+              <i class="fa-solid fa-bookmark mr-1"></i>Salvar acesso neste aparelho
             </button>
           </div>
         </div>
@@ -254,8 +306,8 @@
         <button onclick="carregarExemplo()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl border border-slate-700 transition" title="Preencher exemplo">
           <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i> <span class="hidden sm:inline ml-1">Exemplo</span>
         </button>
-        <button onclick="trocarPerfilPersonal()" class="text-xs bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-400 px-3 py-2 rounded-xl border border-slate-700 transition" title="Trocar de Personal / Sair">
-          <i class="fa-solid fa-users-gear"></i> <span class="hidden sm:inline ml-1">Trocar Perfil</span>
+        <button onclick="trocarPerfilPersonal()" class="text-xs bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-300 px-3 py-2 rounded-xl border border-slate-700 transition" title="Sair / Trocar Acesso">
+          <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline ml-1">Sair</span>
         </button>
       </div>
     </header>
@@ -293,7 +345,7 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Nome do Personal / Consultoria</label>
+          <label class="block text-xs text-slate-400 mb-1">Assinatura na Ficha (Personal / Academia)</label>
           <input id="personal-nome" oninput="atualizarNomePerfilAtivo()" type="text" placeholder="Ex: Team Bruno Personal" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
         </div>
         <div>
@@ -475,8 +527,92 @@
   </div>
 
   <script>
+    // ==================== CONTROLE DE ACESSO MASCARADO (SHA-256) ====================
+    // Senha mestre padrão do gerador (?admin=1): ADMIN2026
+    const ADMIN_MASTER_HASH = "30e42f834124e2b992102a5b69923d602927d9c204628d54116c218d524c6687";
+
+    // Lista de credenciais autorizadas (SHA-256 de "nome_normalizado::chave_normalizada")
+    // Para adicionar novos personais, abra o site com ?admin=1 e cole a linha gerada aqui:
+    const CHAVES_AUTORIZADAS = [
+      "a98f915471c3a6204f973d4e31e9719f2a0f2587075a511623b2c68f225c92b9" // Team Bruno Personal | Chave: BRUNO2026
+    ];
+
+    async function sha256Hex(texto) {
+      const data = new TextEncoder().encode(texto);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    function normalizarCredencial(str) {
+      return (str || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    async function gerarHashParCredencial(nome, chave) {
+      const combinado = `${normalizarCredencial(nome)}::${normalizarCredencial(chave)}`;
+      return await sha256Hex(combinado);
+    }
+
+    // ==================== PAINEL ADMIN (?admin=1) ====================
+    function isModoAdminURL() {
+      const q = new URLSearchParams(window.location.search).get("admin");
+      const h = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("admin");
+      return q === "1" || h === "1";
+    }
+
+    async function desbloquearAdmin() {
+      const digitada = document.getElementById("admin-master-input").value.trim();
+      if (!digitada) return;
+      const hash = await sha256Hex(digitada);
+      if (hash === ADMIN_MASTER_HASH) {
+        document.getElementById("admin-auth-box").classList.add("hidden");
+        document.getElementById("admin-generator-box").classList.remove("hidden");
+      } else {
+        alert("Senha mestre incorreta.");
+      }
+    }
+
+    async function gerarLinhaChaveAdmin() {
+      const nome = document.getElementById("admin-gen-nome").value.trim();
+      const chave = document.getElementById("admin-gen-chave").value.trim();
+      if (!nome || !chave) {
+        alert("Preencha o Nome/Consultoria e a Chave de Acesso.");
+        return;
+      }
+      const hash = await gerarHashParCredencial(nome, chave);
+      const linha = `"${hash}", // ${nome}`;
+      document.getElementById("admin-output-code").value = linha;
+      document.getElementById("admin-output-wrapper").classList.remove("hidden");
+    }
+
+    async function copiarCodigoAdmin() {
+      const area = document.getElementById("admin-output-code");
+      area.select();
+      area.setSelectionRange(0, 99999);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(area.value);
+      } else {
+        document.execCommand("copy");
+      }
+      alert("Linha copiada! Cole dentro de CHAVES_AUTORIZADAS no index.html.");
+    }
+
+    async function gerarHashSenhaMestre() {
+      const nova = document.getElementById("admin-new-master").value.trim();
+      if (!nova) return;
+      const out = document.getElementById("admin-master-hash-out");
+      out.value = await sha256Hex(nova);
+      out.classList.remove("hidden");
+    }
+
+    function sairModoAdmin() {
+      const limpa = window.location.href.split("?")[0].split("#")[0];
+      window.location.href = limpa;
+    }
+
     // ==================== GERENCIADOR DE PERFIS LOCAIS DE PERSONAL ====================
-    const STORAGE_PROFILES_KEY = "personal_profiles_v1";
+    const STORAGE_PROFILES_KEY = "personal_profiles_v2";
     const STORAGE_ACTIVE_PROFILE_KEY = "personal_active_profile_id";
     const SESSION_ACTIVE_PROFILE_KEY = "personal_session_profile_id";
     const STORAGE_TEMPLATES_KEY = "personal_templates_v1";
@@ -485,7 +621,6 @@
     let perfisSalvos = JSON.parse(localStorage.getItem(STORAGE_PROFILES_KEY) || "[]");
     let modelosSalvos = JSON.parse(localStorage.getItem(STORAGE_TEMPLATES_KEY) || "[]");
     let alunosRecentes = JSON.parse(localStorage.getItem(STORAGE_STUDENTS_KEY) || "[]");
-    let perfilSelecionadoLoginId = null;
     let perfilAtivo = null;
     let ignorarRascunho = false;
 
@@ -506,154 +641,238 @@
       renderizarListaPerfisLogin();
     }
 
+    function alternarFormChave(mostrarForm) {
+      const wrapper = document.getElementById('perfis-salvos-wrapper');
+      const form = document.getElementById('form-acesso-chave');
+      const btnOutro = document.getElementById('btn-abrir-outro-acesso');
+      const btnVoltar = document.getElementById('btn-voltar-perfis-salvos');
+
+      if (mostrarForm || perfisSalvos.length === 0) {
+        wrapper.classList.add('hidden');
+        btnOutro.classList.add('hidden');
+        form.classList.remove('hidden');
+        if (perfisSalvos.length > 0) {
+          btnVoltar.classList.remove('hidden');
+        } else {
+          btnVoltar.classList.add('hidden');
+        }
+      } else {
+        wrapper.classList.remove('hidden');
+        btnOutro.classList.remove('hidden');
+        form.classList.add('hidden');
+      }
+    }
+
     function renderizarListaPerfisLogin() {
       const wrapper = document.getElementById('perfis-salvos-wrapper');
       const listaEl = document.getElementById('perfis-lista');
-      const formLogin = document.getElementById('form-login-perfil');
-      const formNovo = document.getElementById('form-novo-perfil');
-      const btnAbrirNovo = document.getElementById('btn-abrir-novo-perfil');
-      const btnCancelarNovo = document.getElementById('btn-cancelar-novo-perfil');
+      const form = document.getElementById('form-acesso-chave');
+      const btnOutro = document.getElementById('btn-abrir-outro-acesso');
 
       listaEl.innerHTML = '';
 
       if (perfisSalvos.length === 0) {
         wrapper.classList.add('hidden');
-        formLogin.classList.add('hidden');
-        btnAbrirNovo.classList.add('hidden');
-        btnCancelarNovo.classList.add('hidden');
-        formNovo.classList.remove('hidden');
+        btnOutro.classList.add('hidden');
+        form.classList.remove('hidden');
+        document.getElementById('btn-voltar-perfis-salvos').classList.add('hidden');
         return;
       }
 
       wrapper.classList.remove('hidden');
-      formNovo.classList.add('hidden');
-      btnAbrirNovo.classList.remove('hidden');
-      btnCancelarNovo.classList.remove('hidden');
-
-      if (!perfilSelecionadoLoginId || !perfisSalvos.some(p => p.id === perfilSelecionadoLoginId)) {
-        perfilSelecionadoLoginId = perfisSalvos[0].id;
-      }
+      btnOutro.classList.remove('hidden');
+      form.classList.add('hidden');
 
       perfisSalvos.forEach(p => {
-        const selecionado = p.id === perfilSelecionadoLoginId;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `w-full flex items-center justify-between gap-3 p-2.5 rounded-2xl border text-left transition ${
-          selecionado
-            ? 'bg-emerald-500/15 border-emerald-500 text-white'
-            : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-600'
-        }`;
+        const row = document.createElement('div');
+        row.className = 'w-full flex items-center justify-between gap-2 p-2.5 rounded-2xl border bg-slate-900/90 border-slate-800 hover:border-emerald-500/60 transition';
 
-        btn.innerHTML = `
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center shrink-0">
+        row.innerHTML = `
+          <button type="button" onclick="entrarComPerfilSalvo('${p.id}')" class="flex items-center gap-3 min-w-0 flex-1 text-left">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
               <i class="fa-solid fa-user-tie"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-sm font-bold truncate">${p.nome}</div>
-              <div class="text-[10px] ${selecionado ? 'text-emerald-400' : 'text-slate-500'}">Toque para selecionar</div>
+              <div class="text-sm font-bold text-white truncate">${p.nome}</div>
+              <div class="text-[10px] text-emerald-400">${p.subtitulo ? p.subtitulo : 'Acesso salvo neste aparelho'}</div>
             </div>
-          </div>
-          ${selecionado ? '<i class="fa-solid fa-circle-check text-emerald-400"></i>' : ''}
+          </button>
+          <button type="button" onclick="excluirPerfilSalvo('${p.id}')" class="text-slate-500 hover:text-red-400 px-2.5 py-2 text-xs" title="Remover deste aparelho">
+            <i class="fa-solid fa-trash"></i>
+          </button>
         `;
-        btn.onclick = () => {
-          perfilSelecionadoLoginId = p.id;
-          document.getElementById('login-pin').value = '';
-          document.getElementById('login-erro').classList.add('hidden');
-          renderizarListaPerfisLogin();
-        };
-        listaEl.appendChild(btn);
+        listaEl.appendChild(row);
       });
-
-      const atual = perfisSalvos.find(p => p.id === perfilSelecionadoLoginId);
-      if (atual) {
-        formLogin.classList.remove('hidden');
-        document.getElementById('login-selected-nome').textContent = atual.nome;
-      }
     }
 
-    function mostrarFormNovoPerfil(abrir) {
-      const formNovo = document.getElementById('form-novo-perfil');
-      const formLogin = document.getElementById('form-login-perfil');
-      const btnAbrir = document.getElementById('btn-abrir-novo-perfil');
-      if (abrir) {
-        document.getElementById('novo-perfil-nome').value = '';
-        document.getElementById('novo-perfil-pin').value = '';
-        formLogin.classList.add('hidden');
-        btnAbrir.classList.add('hidden');
-        formNovo.classList.remove('hidden');
-      } else {
-        renderizarListaPerfisLogin();
-      }
-    }
-
-    function criarNovoPerfil(event) {
-      event.preventDefault();
-      const nome = document.getElementById('novo-perfil-nome').value.trim();
-      const pin = document.getElementById('novo-perfil-pin').value.trim();
-      if (!nome || pin.length < 4) {
-        alert("Preencha o nome e um PIN de pelo menos 4 dígitos.");
+    function entrarComPerfilSalvo(profileId) {
+      const encontrado = perfisSalvos.find(p => p.id === profileId);
+      if (!encontrado) return;
+      if (!CHAVES_AUTORIZADAS.includes(encontrado.authHash)) {
+        alert("Esta chave de acesso não está mais ativa. Entre com uma chave válida.");
+        excluirPerfilSalvo(profileId);
         return;
       }
-
-      const novo = {
-        id: 'prof_' + Date.now(),
-        nome: nome,
-        pin: pin
-      };
-      perfisSalvos.push(novo);
-      salvarListaPerfis();
-
-      perfilAtivo = novo;
-      localStorage.setItem(STORAGE_ACTIVE_PROFILE_KEY, novo.id);
+      perfilAtivo = encontrado;
+      localStorage.setItem(STORAGE_ACTIVE_PROFILE_KEY, encontrado.id);
       document.getElementById('login-view').classList.add('hidden');
       iniciarModoPersonal();
     }
 
-    function fazerLoginPerfil(event) {
-      event.preventDefault();
-      const atual = perfisSalvos.find(p => p.id === perfilSelecionadoLoginId);
-      if (!atual) return;
-
-      const digitado = document.getElementById('login-pin').value.trim();
-      const erroEl = document.getElementById('login-erro');
-
-      if (digitado === atual.pin) {
-        erroEl.classList.add('hidden');
-        perfilAtivo = atual;
-        if (document.getElementById('login-lembrar').checked) {
-          localStorage.setItem(STORAGE_ACTIVE_PROFILE_KEY, atual.id);
-        } else {
-          sessionStorage.setItem(SESSION_ACTIVE_PROFILE_KEY, atual.id);
-        }
-        document.getElementById('login-view').classList.add('hidden');
-        iniciarModoPersonal();
-      } else {
-        erroEl.classList.remove('hidden');
-      }
+    function excluirPerfilSalvo(profileId) {
+      const alvo = perfisSalvos.find(p => p.id === profileId);
+      if (!alvo) return;
+      if (!confirm(`Remover "${alvo.nome}" dos acessos salvos neste aparelho?`)) return;
+      perfisSalvos = perfisSalvos.filter(p => p.id !== profileId);
+      salvarListaPerfis();
+      renderizarListaPerfisLogin();
     }
 
-    function redefinirPinEsquecido() {
-      const atual = perfisSalvos.find(p => p.id === perfilSelecionadoLoginId);
-      if (!atual) return;
-      const novoPin = prompt(`Redefinir PIN do perfil "${atual.nome}".\nDigite um novo PIN (mínimo 4 números):`);
-      if (!novoPin || novoPin.trim().length < 4) {
-        if (novoPin !== null) alert("O novo PIN precisa ter pelo menos 4 caracteres.");
+    async function validarEntradaComChave(event) {
+      event.preventDefault();
+      const nomeDigitado = document.getElementById('auth-nome').value.trim();
+      const chaveDigitada = document.getElementById('auth-chave').value.trim();
+      const erroEl = document.getElementById('auth-erro');
+
+      if (!nomeDigitado || !chaveDigitada) return;
+
+      const hashCalculado = await gerarHashParCredencial(nomeDigitado, chaveDigitada);
+      if (!CHAVES_AUTORIZADAS.includes(hashCalculado)) {
+        erroEl.classList.remove('hidden');
         return;
       }
-      atual.pin = novoPin.trim();
-      salvarListaPerfis();
-      alert("PIN redefinido com sucesso! Agora digite o novo PIN para entrar.");
+
+      erroEl.classList.add('hidden');
+      const salvarNoAparelho = document.getElementById('auth-salvar-aparelho').checked;
+
+      let perfil = perfisSalvos.find(p => p.authHash === hashCalculado && !p.isSubperfil);
+      if (!perfil) {
+        perfil = {
+          id: 'prof_' + hashCalculado.slice(0, 12),
+          nome: nomeDigitado,
+          authHash: hashCalculado,
+          isSubperfil: false,
+          salvoNoAparelho: salvarNoAparelho
+        };
+      } else {
+        perfil.nome = nomeDigitado;
+        perfil.salvoNoAparelho = salvarNoAparelho || perfil.salvoNoAparelho;
+      }
+
+      if (salvarNoAparelho) {
+        const idx = perfisSalvos.findIndex(p => p.id === perfil.id);
+        if (idx >= 0) perfisSalvos[idx] = perfil;
+        else perfisSalvos.unshift(perfil);
+        salvarListaPerfis();
+        localStorage.setItem(STORAGE_ACTIVE_PROFILE_KEY, perfil.id);
+      } else {
+        sessionStorage.setItem(SESSION_ACTIVE_PROFILE_KEY, JSON.stringify(perfil));
+      }
+
+      perfilAtivo = perfil;
+      document.getElementById('auth-chave').value = '';
+      document.getElementById('login-view').classList.add('hidden');
+      iniciarModoPersonal();
     }
 
-    function excluirPerfilSelecionado() {
-      const atual = perfisSalvos.find(p => p.id === perfilSelecionadoLoginId);
-      if (!atual) return;
-      if (!confirm(`Remover o perfil "${atual.nome}" deste aparelho?`)) return;
-      perfisSalvos = perfisSalvos.filter(p => p.id !== atual.id);
+    function salvarAcessoAtualNoAparelho() {
+      if (!perfilAtivo) return;
+      perfilAtivo.salvoNoAparelho = true;
+      const idx = perfisSalvos.findIndex(p => p.id === perfilAtivo.id);
+      if (idx >= 0) {
+        perfisSalvos[idx] = perfilAtivo;
+      } else {
+        perfisSalvos.unshift(perfilAtivo);
+      }
       salvarListaPerfis();
-      perfilSelecionadoLoginId = null;
-      renderizarListaPerfisLogin();
+      localStorage.setItem(STORAGE_ACTIVE_PROFILE_KEY, perfilAtivo.id);
+      atualizarBotaoSalvarAcessoUI();
+      alert("Acesso salvo neste aparelho! Na próxima vez aparecerá pronto na tela inicial.");
+    }
+
+    function atualizarBotaoSalvarAcessoUI() {
+      const btn = document.getElementById('btn-salvar-acesso-rapido');
+      if (!btn || !perfilAtivo) return;
+      const jaSalvo = perfisSalvos.some(p => p.id === perfilAtivo.id);
+      if (jaSalvo) {
+        btn.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>Acesso salvo no aparelho`;
+        btn.className = "text-[11px] text-emerald-400 font-semibold";
+      } else {
+        btn.innerHTML = `<i class="fa-solid fa-bookmark mr-1"></i>Salvar acesso neste aparelho`;
+        btn.className = "text-[11px] text-amber-400 hover:underline font-semibold";
+      }
+    }
+
+    // ==================== SUB-PERFIS POR ACADEMIA (DENTRO DA MESMA CHAVE) ====================
+    function abrirModalSubperfis() {
+      renderizarSubperfis();
+      document.getElementById('subprofiles-modal').classList.remove('hidden');
+    }
+
+    function fecharModalSubperfis() {
+      document.getElementById('subprofiles-modal').classList.add('hidden');
+    }
+
+    function criarSubperfilAcademia() {
+      if (!perfilAtivo) return;
+      const nome = document.getElementById('novo-subperfil-nome').value.trim();
+      if (!nome) {
+        alert("Digite o nome da academia ou perfil (ex: Bruno - Academia Smart).");
+        return;
+      }
+      const novoSub = {
+        id: 'sub_' + Date.now(),
+        nome: nome,
+        subtitulo: 'Perfil por academia / local',
+        authHash: perfilAtivo.authHash,
+        isSubperfil: true,
+        salvoNoAparelho: true
+      };
+      perfisSalvos.push(novoSub);
+      salvarListaPerfis();
+      document.getElementById('novo-subperfil-nome').value = '';
+      selecionarSubperfil(novoSub.id);
+    }
+
+    function selecionarSubperfil(profileId) {
+      const alvo = perfisSalvos.find(p => p.id === profileId);
+      if (!alvo) return;
+      perfilAtivo = alvo;
+      localStorage.setItem(STORAGE_ACTIVE_PROFILE_KEY, alvo.id);
+      fecharModalSubperfis();
+      iniciarModoPersonal();
+    }
+
+    function renderizarSubperfis() {
+      const lista = document.getElementById('subperfis-lista');
+      lista.innerHTML = '';
+      if (!perfilAtivo) return;
+
+      const daMesmaLicenca = perfisSalvos.filter(p => p.authHash === perfilAtivo.authHash);
+      if (daMesmaLicenca.length === 0) {
+        daMesmaLicenca.push(perfilAtivo);
+      }
+
+      daMesmaLicenca.forEach(p => {
+        const atual = p.id === perfilAtivo.id;
+        const row = document.createElement('div');
+        row.className = `p-3 rounded-xl border flex items-center justify-between gap-2 ${
+          atual ? 'bg-emerald-500/15 border-emerald-500 text-white' : 'bg-slate-950/80 border-slate-800 text-slate-300'
+        }`;
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-sm font-bold truncate">${p.nome}</div>
+            <div class="text-[10px] text-slate-400">${atual ? 'Perfil ativo agora' : (p.subtitulo || 'Perfil principal')}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${atual
+              ? '<span class="text-xs text-emerald-400 font-bold"><i class="fa-solid fa-check"></i> Ativo</span>'
+              : `<button type="button" onclick="selecionarSubperfil('${p.id}')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-lg">Usar</button>`
+            }
+          </div>
+        `;
+        lista.appendChild(row);
+      });
     }
 
     function trocarPerfilPersonal() {
@@ -661,32 +880,7 @@
       sessionStorage.removeItem(SESSION_ACTIVE_PROFILE_KEY);
       perfilAtivo = null;
       document.getElementById('builder-view').classList.add('hidden');
-      document.getElementById('login-pin').value = '';
       mostrarTelaLogin();
-    }
-
-    function abrirModalPin() {
-      document.getElementById('alterar-pin-input').value = '';
-      document.getElementById('pin-modal').classList.remove('hidden');
-    }
-
-    function fecharModalPin() {
-      document.getElementById('pin-modal').classList.add('hidden');
-    }
-
-    function salvarNovoPinPerfil() {
-      if (!perfilAtivo) return;
-      const novoPin = document.getElementById('alterar-pin-input').value.trim();
-      if (novoPin.length < 4) {
-        alert("O PIN deve ter pelo menos 4 números.");
-        return;
-      }
-      perfilAtivo.pin = novoPin;
-      const idx = perfisSalvos.findIndex(p => p.id === perfilAtivo.id);
-      if (idx >= 0) perfisSalvos[idx] = perfilAtivo;
-      salvarListaPerfis();
-      fecharModalPin();
-      alert("PIN alterado com sucesso!");
     }
 
     function atualizarNomePerfilAtivo() {
@@ -695,8 +889,10 @@
       if (nome) {
         perfilAtivo.nome = nome;
         const idx = perfisSalvos.findIndex(p => p.id === perfilAtivo.id);
-        if (idx >= 0) perfisSalvos[idx] = perfilAtivo;
-        salvarListaPerfis();
+        if (idx >= 0) {
+          perfisSalvos[idx] = perfilAtivo;
+          salvarListaPerfis();
+        }
       }
       document.getElementById('builder-personal-titulo').textContent = perfilAtivo.nome || 'Personal Trainer';
       salvarRascunhoAutomatico();
@@ -706,6 +902,7 @@
       if (!perfilAtivo) return;
       document.getElementById('personal-nome').value = perfilAtivo.nome || '';
       document.getElementById('builder-personal-titulo').textContent = perfilAtivo.nome || 'Personal Trainer';
+      atualizarBotaoSalvarAcessoUI();
     }
 
     // ==================== TELEFONE & DATA DE VALIDADE ====================
@@ -1094,9 +1291,9 @@
 
     function exportarBackupLocal() {
       const dados = {
-        versao: 3,
+        versao: 4,
         dataExportacao: new Date().toISOString(),
-        perfis: perfisSalvos.map(p => ({ id: p.id, nome: p.nome, pin: p.pin })),
+        perfis: perfisSalvos,
         modelos: modelosSalvos,
         alunos: alunosRecentes
       };
@@ -1119,7 +1316,7 @@
           if (Array.isArray(dados.perfis)) {
             dados.perfis.forEach(p => {
               if (!perfisSalvos.some(ex => ex.id === p.id)) {
-                perfisSalvos.push({ id: p.id, nome: p.nome, pin: p.pin });
+                perfisSalvos.push(p);
               }
             });
             salvarListaPerfis();
@@ -1540,6 +1737,11 @@
     }
 
     (async function inicializarApp() {
+      if (isModoAdminURL()) {
+        document.getElementById('admin-view').classList.remove('hidden');
+        return;
+      }
+
       treinoToken = extrairTokenDaURL();
 
       if (treinoToken) {
@@ -1553,9 +1755,21 @@
         return;
       }
 
-      const savedId = sessionStorage.getItem(SESSION_ACTIVE_PROFILE_KEY) || localStorage.getItem(STORAGE_ACTIVE_PROFILE_KEY);
+      const sessionRaw = sessionStorage.getItem(SESSION_ACTIVE_PROFILE_KEY);
+      if (sessionRaw) {
+        try {
+          const sessPerfil = JSON.parse(sessionRaw);
+          if (sessPerfil && CHAVES_AUTORIZADAS.includes(sessPerfil.authHash)) {
+            perfilAtivo = sessPerfil;
+            iniciarModoPersonal();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      const savedId = localStorage.getItem(STORAGE_ACTIVE_PROFILE_KEY);
       const encontrado = savedId ? perfisSalvos.find(p => p.id === savedId) : null;
-      if (encontrado) {
+      if (encontrado && CHAVES_AUTORIZADAS.includes(encontrado.authHash)) {
         perfilAtivo = encontrado;
         iniciarModoPersonal();
       } else {
