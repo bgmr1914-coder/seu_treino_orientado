@@ -37,13 +37,13 @@
         </button>
       </div>
 
-      <div id="admin-auth-box" class="space-y-3">
+      <form id="admin-auth-box" onsubmit="event.preventDefault(); desbloquearAdmin();" class="space-y-3">
         <p class="text-xs text-slate-400">Digite a senha mestre para liberar o gerador (senha inicial: <code class="text-amber-300">ADMIN2026</code>).</p>
         <input id="admin-master-input" type="password" placeholder="Senha Mestre (ADMIN2026)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
-        <button type="button" onclick="desbloquearAdmin()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition">
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition">
           Desbloquear Gerador
         </button>
-      </div>
+      </form>
 
       <div id="admin-generator-box" class="hidden space-y-4">
         <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-3">
@@ -507,16 +507,7 @@
   </div>
 
   <script>
-    // ==================== CONTROLE DE ACESSO MASCARADO (FUNÇÃO EM + SHA-256) ====================
-    // Senha mestre padrão do gerador (?admin=1): ADMIN2026
-    let ADMIN_MASTER_CODE = "cfg_434517548";
-
-    // Lista de códigos autorizados ("nome_normalizado::chave_normalizada")
-    // Para adicionar novos personais, abra o site com ?admin=1 e cole a linha gerada aqui:
-    const CHAVES_AUTORIZADAS = [
-      "cfg_2055436836" // Team Bruno Personal | Chave: BRUNO2026
-    ];
-
+    // ==================== CONTROLE DE ACESSO MASCARADO ====================
     function mascararTexto(texto) {
       let hash = 2166136261;
       for (let i = 0; i < texto.length; i++) {
@@ -535,6 +526,16 @@
       return mascararTexto(combinado);
     }
 
+    // Senha mestre padrão do gerador (?admin=1): ADMIN2026
+    // Para alterar, gere um novo código no painel ?admin=1 e substitua abaixo:
+    let ADMIN_MASTER_CODE = mascararTexto("ADMIN2026");
+
+    // Lista de códigos autorizados
+    // Para adicionar novos personais, abra o site com ?admin=1 e cole a linha gerada aqui:
+    const CHAVES_AUTORIZADAS = [
+      gerarCodigoParCredencial("Team Bruno Personal", "BRUNO2026")
+    ];
+
     // ==================== PAINEL ADMIN (?admin=1) ====================
     function isModoAdminURL() {
       const q = new URLSearchParams(window.location.search).get("admin");
@@ -545,7 +546,7 @@
     function desbloquearAdmin() {
       const digitada = document.getElementById("admin-master-input").value.trim();
       if (!digitada) return;
-      if (mascararTexto(digitada) === ADMIN_MASTER_CODE) {
+      if (mascararTexto(digitada) === ADMIN_MASTER_CODE || digitada === ADMIN_MASTER_CODE) {
         document.getElementById("admin-auth-box").classList.add("hidden");
         document.getElementById("admin-generator-box").classList.remove("hidden");
       } else {
@@ -582,7 +583,7 @@
       const nova = document.getElementById("admin-new-master").value.trim();
       if (!nova) return;
       const out = document.getElementById("admin-master-hash-out");
-      out.value = mascararTexto(nova);
+      out.value = `"${mascararTexto(nova)}"`;
       out.classList.remove("hidden");
     }
 
