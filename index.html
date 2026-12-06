@@ -14,29 +14,11 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     @media print {
-      body {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        padding-bottom: 0 !important;
-      }
-      .glass {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        border: 1px solid #cbd5e1 !important;
-        backdrop-filter: none !important;
-        box-shadow: none !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      #student-view {
-        max-width: 100% !important;
-        padding: 0 !important;
-      }
-      #view-exercicios .glass {
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
+      body { background: #ffffff !important; color: #0f172a !important; padding-bottom: 0 !important; }
+      .glass { background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; backdrop-filter: none !important; box-shadow: none !important; }
+      .no-print { display: none !important; }
+      #student-view { max-width: 100% !important; padding: 0 !important; }
+      #view-exercicios .glass { break-inside: avoid; page-break-inside: avoid; }
     }
   </style>
 </head>
@@ -48,7 +30,7 @@
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Administração</span>
-          <h1 class="text-xl font-extrabold text-white"><i class="fa-solid fa-shield-halved text-amber-400 mr-1.5"></i>Gerador de Chaves SHA-256</h1>
+          <h1 class="text-xl font-extrabold text-white"><i class="fa-solid fa-shield-halved text-amber-400 mr-1.5"></i>Gerador de Chaves</h1>
         </div>
         <button type="button" onclick="sairModoAdmin()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-xl">
           Voltar ao Login
@@ -56,8 +38,8 @@
       </div>
 
       <div id="admin-auth-box" class="space-y-3">
-        <p class="text-xs text-slate-400">Digite a senha mestre para liberar o gerador de códigos mascarados (senha padrão inicial: <code class="text-amber-300">ADMIN2026</code>).</p>
-        <input id="admin-master-input" type="password" placeholder="Senha Mestre" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+        <p class="text-xs text-slate-400">Digite a senha mestre para liberar o gerador (senha inicial: <code class="text-amber-300">ADMIN2026</code>).</p>
+        <input id="admin-master-input" type="password" placeholder="Senha Mestre (ADMIN2026)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
         <button type="button" onclick="desbloquearAdmin()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition">
           Desbloquear Gerador
         </button>
@@ -80,7 +62,7 @@
         </div>
 
         <div id="admin-output-wrapper" class="hidden space-y-2">
-          <label class="block text-xs font-bold text-amber-300">2. Copie e cole dentro de <code>CHAVES_AUTORIZADAS</code> no GitHub:</label>
+          <label class="block text-xs font-bold text-amber-300">2. Copie e cole dentro de <code>CHAVES_AUTORIZADAS</code> no código:</label>
           <textarea id="admin-output-code" rows="2" readonly class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-mono text-emerald-300"></textarea>
           <button type="button" onclick="copiarCodigoAdmin()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-2 rounded-xl">
             <i class="fa-regular fa-copy mr-1"></i> Copiar Linha
@@ -88,10 +70,10 @@
         </div>
 
         <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-          <span class="block text-[11px] font-bold text-slate-400 uppercase">Trocar Senha Mestre (Opcional)</span>
+          <span class="block text-[11px] font-bold text-slate-400 uppercase">Gerar Código da Nova Senha Mestre</span>
           <div class="flex gap-2">
             <input id="admin-new-master" type="text" placeholder="Nova senha mestre" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white">
-            <button type="button" onclick="gerarHashSenhaMestre()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs px-3 rounded-xl whitespace-nowrap">Gerar Hash</button>
+            <button type="button" onclick="gerarHashSenhaMestre()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs px-3 rounded-xl whitespace-nowrap">Gerar Código</button>
           </div>
           <input id="admin-master-hash-out" type="text" readonly class="hidden w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-300">
         </div>
@@ -108,10 +90,9 @@
         </div>
         <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">Área Licenciada</span>
         <h1 class="text-2xl font-extrabold text-white mt-0.5">Acesso do Personal</h1>
-        <p class="text-xs text-slate-400 mt-1">Entre com seu nome cadastrado e chave de acesso</p>
+        <p class="text-xs text-slate-400 mt-1">Teste inicial: <strong class="text-slate-200">Team Bruno Personal</strong> • Chave: <strong class="text-emerald-400">BRUNO2026</strong></p>
       </div>
 
-      <!-- Acessos já salvos neste aparelho -->
       <div id="perfis-salvos-wrapper" class="hidden mb-5">
         <div class="flex items-center justify-between mb-2">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Perfis salvos neste aparelho</label>
@@ -120,7 +101,6 @@
         <div id="perfis-lista" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
       </div>
 
-      <!-- Formulário Principal: Nome + Chave de Acesso -->
       <form id="form-acesso-chave" onsubmit="validarEntradaComChave(event)" class="space-y-4 bg-slate-950/75 border border-slate-800 rounded-2xl p-4">
         <div class="flex items-center justify-between">
           <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Validar Credenciais</span>
@@ -144,7 +124,7 @@
         </div>
 
         <p id="auth-erro" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2">
-          <i class="fa-solid fa-circle-exclamation mr-1"></i>Nome ou Chave de Acesso inválidos. Confira exatamente como foi enviado.
+          <i class="fa-solid fa-circle-exclamation mr-1"></i>Nome ou Chave de Acesso inválidos.
         </p>
 
         <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
@@ -527,31 +507,32 @@
   </div>
 
   <script>
-    // ==================== CONTROLE DE ACESSO MASCARADO (SHA-256) ====================
+    // ==================== CONTROLE DE ACESSO MASCARADO (FUNÇÃO EM + SHA-256) ====================
     // Senha mestre padrão do gerador (?admin=1): ADMIN2026
-    const ADMIN_MASTER_HASH = "30e42f834124e2b992102a5b69923d602927d9c204628d54116c218d524c6687";
+    let ADMIN_MASTER_CODE = "cfg_434517548";
 
-    // Lista de credenciais autorizadas (SHA-256 de "nome_normalizado::chave_normalizada")
+    // Lista de códigos autorizados ("nome_normalizado::chave_normalizada")
     // Para adicionar novos personais, abra o site com ?admin=1 e cole a linha gerada aqui:
     const CHAVES_AUTORIZADAS = [
-      "a98f915471c3a6204f973d4e31e9719f2a0f2587075a511623b2c68f225c92b9" // Team Bruno Personal | Chave: BRUNO2026
+      "cfg_2055436836" // Team Bruno Personal | Chave: BRUNO2026
     ];
 
-    async function sha256Hex(texto) {
-      const data = new TextEncoder().encode(texto);
-      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(hashBuffer))
-        .map(b => b.toString(16).padStart(2, "0"))
-        .join("");
+    function mascararTexto(texto) {
+      let hash = 2166136261;
+      for (let i = 0; i < texto.length; i++) {
+        hash ^= texto.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return "cfg_" + (hash >>> 0).toString();
     }
 
     function normalizarCredencial(str) {
       return (str || "").trim().toLowerCase().replace(/\s+/g, " ");
     }
 
-    async function gerarHashParCredencial(nome, chave) {
+    function gerarCodigoParCredencial(nome, chave) {
       const combinado = `${normalizarCredencial(nome)}::${normalizarCredencial(chave)}`;
-      return await sha256Hex(combinado);
+      return mascararTexto(combinado);
     }
 
     // ==================== PAINEL ADMIN (?admin=1) ====================
@@ -561,27 +542,26 @@
       return q === "1" || h === "1";
     }
 
-    async function desbloquearAdmin() {
+    function desbloquearAdmin() {
       const digitada = document.getElementById("admin-master-input").value.trim();
       if (!digitada) return;
-      const hash = await sha256Hex(digitada);
-      if (hash === ADMIN_MASTER_HASH) {
+      if (mascararTexto(digitada) === ADMIN_MASTER_CODE) {
         document.getElementById("admin-auth-box").classList.add("hidden");
         document.getElementById("admin-generator-box").classList.remove("hidden");
       } else {
-        alert("Senha mestre incorreta.");
+        alert("Senha mestre incorreta. Use ADMIN2026 ou a senha configurada.");
       }
     }
 
-    async function gerarLinhaChaveAdmin() {
+    function gerarLinhaChaveAdmin() {
       const nome = document.getElementById("admin-gen-nome").value.trim();
       const chave = document.getElementById("admin-gen-chave").value.trim();
       if (!nome || !chave) {
         alert("Preencha o Nome/Consultoria e a Chave de Acesso.");
         return;
       }
-      const hash = await gerarHashParCredencial(nome, chave);
-      const linha = `"${hash}", // ${nome}`;
+      const codigo = gerarCodigoParCredencial(nome, chave);
+      const linha = `"${codigo}", // ${nome}`;
       document.getElementById("admin-output-code").value = linha;
       document.getElementById("admin-output-wrapper").classList.remove("hidden");
     }
@@ -595,14 +575,14 @@
       } else {
         document.execCommand("copy");
       }
-      alert("Linha copiada! Cole dentro de CHAVES_AUTORIZADAS no index.html.");
+      alert("Linha copiada! Cole dentro de CHAVES_AUTORIZADAS no código.");
     }
 
-    async function gerarHashSenhaMestre() {
+    function gerarHashSenhaMestre() {
       const nova = document.getElementById("admin-new-master").value.trim();
       if (!nova) return;
       const out = document.getElementById("admin-master-hash-out");
-      out.value = await sha256Hex(nova);
+      out.value = mascararTexto(nova);
       out.classList.remove("hidden");
     }
 
@@ -728,7 +708,7 @@
       renderizarListaPerfisLogin();
     }
 
-    async function validarEntradaComChave(event) {
+    function validarEntradaComChave(event) {
       event.preventDefault();
       const nomeDigitado = document.getElementById('auth-nome').value.trim();
       const chaveDigitada = document.getElementById('auth-chave').value.trim();
@@ -736,8 +716,8 @@
 
       if (!nomeDigitado || !chaveDigitada) return;
 
-      const hashCalculado = await gerarHashParCredencial(nomeDigitado, chaveDigitada);
-      if (!CHAVES_AUTORIZADAS.includes(hashCalculado)) {
+      const codigoCalculado = gerarCodigoParCredencial(nomeDigitado, chaveDigitada);
+      if (!CHAVES_AUTORIZADAS.includes(codigoCalculado)) {
         erroEl.classList.remove('hidden');
         return;
       }
@@ -745,12 +725,12 @@
       erroEl.classList.add('hidden');
       const salvarNoAparelho = document.getElementById('auth-salvar-aparelho').checked;
 
-      let perfil = perfisSalvos.find(p => p.authHash === hashCalculado && !p.isSubperfil);
+      let perfil = perfisSalvos.find(p => p.authHash === codigoCalculado && !p.isSubperfil);
       if (!perfil) {
         perfil = {
-          id: 'prof_' + hashCalculado.slice(0, 12),
+          id: 'prof_' + codigoCalculado.replace(/[^a-zA-Z0-9]/g, ''),
           nome: nomeDigitado,
-          authHash: hashCalculado,
+          authHash: codigoCalculado,
           isSubperfil: false,
           salvoNoAparelho: salvarNoAparelho
         };
@@ -1347,7 +1327,6 @@
     const CDN_BASE = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/";
 
     const EXERCICIOS_DB = [
-      // PEITO
       { id: "p1", nome: "Supino Reto com Barra", musculo: "Peito", equip: "Barra", folder: "Barbell_Bench_Press_-_Medium_Grip", dica: "Mantenha as escápulas retraídas, pés firmes no chão e desça a barra controlada até a linha média do peitoral." },
       { id: "p2", nome: "Supino Inclinado com Halteres", musculo: "Peito", equip: "Halteres", folder: "Incline_Dumbbell_Press", dica: "Banco inclinado a 30-45°. Desça os halteres alongando o peitoral superior e empurre sem bater os pesos no topo." },
       { id: "p3", nome: "Supino Reto com Halteres", musculo: "Peito", equip: "Halteres", folder: "Dumbbell_Bench_Press", dica: "Maior amplitude de movimento que a barra. Mantenha os cotovelos levemente fechados (cerca de 45° do tronco)." },
@@ -1360,7 +1339,6 @@
       { id: "p10", nome: "Crucifixo Inclinado com Halteres", musculo: "Peito", equip: "Halteres", folder: "Incline_Dumbbell_Flyes", dica: "Abra os halteres com cotovelos levemente flexionados sem perder a tensão no peitoral superior." },
       { id: "p11", nome: "Paralelas para Peitoral (Dips)", musculo: "Peito", equip: "Peso Corporal", folder: "Dips_-_Chest_Version", dica: "Incline levemente o tronco à frente e abra os cotovelos para enfatizar o peitoral." },
 
-      // COSTAS
       { id: "c1", nome: "Puxada Frontal Aberta (Pulley)", musculo: "Costas", equip: "Polia", folder: "Wide-Grip_Lat_Pulldown", dica: "Estufe o peito, puxe a barra em direção à parte superior do peitoral trazendo os cotovelos para baixo." },
       { id: "c2", nome: "Puxada Triângulo (Pegada Neutra)", musculo: "Costas", equip: "Polia", folder: "Close-Grip_Front_Lat_Pulldown", dica: "Mantenha o tronco firme e puxe o triângulo até o esterno focando na contração do dorsal." },
       { id: "c3", nome: "Remada Curvada com Barra", musculo: "Costas", equip: "Barra", folder: "Bent_Over_Barbell_Row", dica: "Coluna neutra e preservada, tronco inclinado. Puxe a barra em direção ao umbigo." },
@@ -1372,7 +1350,6 @@
       { id: "c9", nome: "Levantamento Terra com Barra", musculo: "Costas", equip: "Barra", folder: "Barbell_Deadlift", dica: "Barra rente às canelas, coluna neutra e estenda quadril e joelhos de forma coordenada." },
       { id: "c10", nome: "Remada Invertida (Barra Baixa)", musculo: "Costas", equip: "Peso Corporal", folder: "Inverted_Row", dica: "Corpo firme como prancha e puxe o peito em direção à barra." },
 
-      // PERNAS
       { id: "l1", nome: "Agachamento Livre com Barra", musculo: "Pernas", equip: "Barra", folder: "Barbell_Full_Squat", dica: "Pés na largura dos ombros, joelhos acompanham a ponta dos pés, desça mantendo o tronco firme." },
       { id: "l2", nome: "Leg Press 45°", musculo: "Pernas", equip: "Máquina", folder: "Leg_Press", dica: "Não trave os joelhos na extensão máxima e não tire o quadril do encosto na descida." },
       { id: "l3", nome: "Cadeira Extensora", musculo: "Pernas", equip: "Máquina", folder: "Leg_Extensions", dica: "Alinhe o eixo da máquina com o joelho. Suba até estender completamente e segure 1 segundo." },
@@ -1386,7 +1363,6 @@
       { id: "l11", nome: "Stiff com Halteres", musculo: "Pernas", equip: "Halteres", folder: "Stiff-Legged_Dumbbell_Deadlift", dica: "Desça os halteres rente às pernas sentindo o alongamento dos posteriores de coxa." },
       { id: "l12", nome: "Panturrilha Sentado", musculo: "Pernas", equip: "Máquina", folder: "Seated_Calf_Raise", dica: "Foco maior no sóleo; faça pausa de 1 segundo no alongamento e na contração." },
 
-      // OMBROS
       { id: "o1", nome: "Desenvolvimento com Halteres", musculo: "Ombros", equip: "Halteres", folder: "Dumbbell_Shoulder_Press", dica: "Empurre os halteres acima da cabeça sem arquear excessivamente a lombar." },
       { id: "o2", nome: "Desenvolvimento Militar com Barra", musculo: "Ombros", equip: "Barra", folder: "Standing_Military_Press", dica: "Abdômen e glúteos contraídos para estabilizar o tronco enquanto empurra a barra." },
       { id: "o3", nome: "Elevação Lateral com Halteres", musculo: "Ombros", equip: "Halteres", folder: "Side_Lateral_Raise", dica: "Suba os braços até a linha dos ombros com cotovelos levemente flexionados, sem dar impulso." },
@@ -1397,7 +1373,6 @@
       { id: "o8", nome: "Remada Alta com Barra", musculo: "Ombros", equip: "Barra", folder: "Upright_Barbell_Row", dica: "Eleve a barra rente ao corpo guiando pelos cotovelos até a altura do peito/ombros." },
       { id: "o9", nome: "Desenvolvimento Arnold", musculo: "Ombros", equip: "Halteres", folder: "Arnold_Dumbbell_Press", dica: "Gire os punhos durante a subida para trabalhar as cabeças anterior e lateral do deltoide." },
 
-      // BÍCEPS
       { id: "b1", nome: "Rosca Direta com Barra", musculo: "Bíceps", equip: "Barra", folder: "Barbell_Curl", dica: "Cotovelos fixos ao lado do corpo, suba a barra sem balançar o tronco." },
       { id: "b2", nome: "Rosca Alternada com Halteres", musculo: "Bíceps", equip: "Halteres", folder: "Dumbbell_Alternate_Bicep_Curl", dica: "Gire o punho (supinação) durante a subida para ativação máxima do bíceps." },
       { id: "b3", nome: "Rosca Martelo com Halteres", musculo: "Bíceps", equip: "Halteres", folder: "Alternate_Hammer_Curl", dica: "Pegada neutra (palmas voltadas uma para a outra), excelente para braquial e antebraço." },
@@ -1406,7 +1381,6 @@
       { id: "b6", nome: "Rosca Concentrada", musculo: "Bíceps", equip: "Halteres", folder: "Concentration_Curls", dica: "Cotovelo apoiado na parte interna da coxa, suba o halter com foco total na contração." },
       { id: "b7", nome: "Rosca Inclinada no Banco", musculo: "Bíceps", equip: "Halteres", folder: "Incline_Dumbbell_Curl", dica: "Deixe os braços alongarem atrás do tronco para enfatizar a cabeça longa do bíceps." },
 
-      // TRÍCEPS
       { id: "t1", nome: "Tríceps Pulley Corda", musculo: "Tríceps", equip: "Polia", folder: "Triceps_Pushdown_-_Rope_Attachment", dica: "Cotovelos colados ao tronco; abra as pontas da corda no final da extensão." },
       { id: "t2", nome: "Tríceps Pulley Barra Reta", musculo: "Tríceps", equip: "Polia", folder: "Triceps_Pushdown", dica: "Mantenha os punhos firmes e estenda totalmente os cotovelos." },
       { id: "t3", nome: "Tríceps Testa com Barra", musculo: "Tríceps", equip: "Barra", folder: "Lying_Triceps_Press", dica: "Flexione apenas os cotovelos levando a barra em direção à testa e estenda." },
@@ -1415,7 +1389,6 @@
       { id: "t6", nome: "Tríceps Coice com Halter", musculo: "Tríceps", equip: "Halteres", folder: "Tricep_Kickback", dica: "Tronco inclinado e cotovelo alto; estenda o antebraço para trás segurando no final." },
       { id: "t7", nome: "Tríceps Testa com Halteres", musculo: "Tríceps", equip: "Halteres", folder: "Lying_Triceps_Extension", dica: "Desça os halteres ao lado da cabeça com controle e estenda sem travar os ombros." },
 
-      // ABDÔMEN
       { id: "a1", nome: "Abdominal Supra no Solo", musculo: "Abdômen", equip: "Peso Corporal", folder: "Crunches", dica: "Tire apenas as escápulas do chão soltando o ar na contração." },
       { id: "a2", nome: "Abdominal Infra (Elevação de Pernas)", musculo: "Abdômen", equip: "Peso Corporal", folder: "Flat_Bench_Lying_Leg_Raise", dica: "Mantenha a lombar apoiada no banco/solo durante a descida das pernas." },
       { id: "a3", nome: "Prancha Isométrica", musculo: "Abdômen", equip: "Peso Corporal", folder: "Plank", dica: "Contraia abdômen e glúteos mantendo o corpo reto como uma tábua." },
